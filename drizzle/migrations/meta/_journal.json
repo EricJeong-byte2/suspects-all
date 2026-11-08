@@ -8,6 +8,13 @@
       "when": 1794099591069,
       "tag": "0000_game_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794099962525,
+      "tag": "0001_weapon_keywords_single_group",
+      "breakpoints": true
     }
   ]
 }
