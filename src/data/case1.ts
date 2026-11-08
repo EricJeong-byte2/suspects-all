@@ -140,11 +140,6 @@ export const CASE1 = {
   ] as Suspect[],
 };
 
-export const CASES = [
-  { id: "case1", title: "마지막 야근", ready: true },
-  { id: "case2", title: "사건 파일 #2 (준비 중)", ready: false },
-];
-
 export const LEVEL_LABEL: Record<number, string> = {
   1: "알리바이 모순",
   2: "은폐된 동기",

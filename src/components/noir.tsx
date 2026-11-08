@@ -20,7 +20,7 @@ export function Polaroid({
   children?: ReactNode;
 }) {
   return (
-    <div className={cn("relative !p-0", className)}>
+    <div className={cn("relative p-0", className)}>
       <div className="aspect-square overflow-hidden bg-walnut-dark">
         <img
           src={src}
@@ -31,7 +31,7 @@ export function Polaroid({
           className={cn("h-full w-full object-cover object-[50%_40%] transition", imgClassName)}
         />
       </div>
-      {showName && <div className="mt-2 text-center font-sans text-sm leading-5 text-foreground">{name}</div>}
+      {showName && <div className="mt-1 text-center font-sans text-sm leading-5 text-foreground">{name}</div>}
       {children}
     </div>
   );

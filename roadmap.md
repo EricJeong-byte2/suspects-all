@@ -13,3 +13,7 @@
 - [x] 질문 선택 효과음
 - [x] 설정 탭 소리 on/off
 - [x] 답변 시 용의자 음성(TTS)
+- [x] Move sound control to a top-bar speaker toggle.
+- [x] Add playable bar murder case with a single culprit and an ice weapon discarded onto a rainy road.
+- [x] Connect case selection, reports, voices and leaderboard; verify both cases and unlock rules.
+- [x] Remove excess space below suspect photos and hide the evidence board for later use.

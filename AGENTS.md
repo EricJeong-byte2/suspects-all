@@ -38,3 +38,5 @@ use the editor.
 - Gateway provider denials persist in a service-role-only circuit breaker; clear it only after access restoration. Why: reloads must not replay a terminal denied request.
 - Fixed culprit identity is private in case_answers and enforced by submit_report, including wrong-culprit rejection. Why: client selection must not define the case truth.
 - Reversible answer exclusions are personal browser-local marks, separate from RPC lie flags. Why: revising a hypothesis must not change official scoring or discovered evidence.
+- All case-specific screens, question voices and result voices resolve the shared case catalog; private solutions remain RPC-only. Why: adding a case must not leak answers or render another case's records.
+- Case progression is checked in start_case and mirrored by the catalog's unlock helper. Why: hiding a locked button alone cannot enforce access.

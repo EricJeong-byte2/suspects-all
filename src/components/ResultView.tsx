@@ -3,7 +3,7 @@ import { playVoice, stopVoice } from "@/lib/sound";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
-import { CASE1 } from "@/data/case1";
+import type { CaseFile } from "@/data/cases";
 import { fmtTime, type GameResult } from "@/lib/game";
 import { useAuth } from "@/lib/auth";
 import { Polaroid, Stamp } from "@/components/noir";
@@ -34,19 +34,20 @@ const STATE_FX = {
   C: { img: "", rot: 5, cap: "형사를 비웃는다", stamp: "증거 불충분 방면 (RELEASED)", tone: "blue" as const },
 };
 
-export function ResultView({ result, onRetry }: { result: GameResult; onRetry: () => void }) {
+export function ResultView({ file, result, onRetry }: { file: CaseFile; result: GameResult; onRetry: () => void }) {
   const { profile } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
-  const suspect = CASE1.suspects.find((s) => s.id === result.suspect_id) ?? CASE1.suspects[0];
-  if (!suspect) return null;
+  const suspect = file.suspects.find((s) => s.id === result.suspect_id) ?? file.suspects[0];
   const fx = STATE_FX[result.state];
   const sc = result.scores as Record<"culprit"|"motive"|"weapon"|"method"|"rate"|"time_bonus"|"question_bonus"|"bonus", number>;
 
   useEffect(() => {
-    playVoice({ caseId: CASE1.id }).catch(() => undefined);
+    playVoice({ caseId: file.id }).catch(() => undefined);
     return () => stopVoice();
-  }, []);
+  }, [file.id, result]);
+
+  if (!suspect) return null;
 
   const savePng = async () => {
     if (!cardRef.current) return;
@@ -92,7 +93,7 @@ export function ResultView({ result, onRetry }: { result: GameResult; onRetry: (
           <div ref={cardRef} className="paper mx-auto flex aspect-[9/16] w-64 flex-col justify-between p-5 font-type">
             <div>
               <p className="text-[10px] tracking-widest text-muted-foreground">누구든 범인이 될 수 있다</p>
-              <p className="mt-1 text-sm">사건 「{CASE1.title}」</p>
+              <p className="mt-1 text-sm">사건 「{file.title}」</p>
               <p className="text-xs text-muted-foreground">형사 {profile?.name} #{profile?.tag} · {result.success ? "사건 해결" : "수사 미해결"}</p>
             </div>
             <div className="text-center">
@@ -149,7 +150,7 @@ export function ResultView({ result, onRetry }: { result: GameResult; onRetry: (
             </dl>
             <h3 className="mt-4 font-type text-sm">획득 단서 {result.clues.length}개</h3>
             <ul className="mt-1 list-disc pl-5 text-xs">
-              {result.clues.map((c) => <li key={c.statement_id}>{CASE1.suspects.find((s) => s.id === c.suspect_id)?.name}: {c.truth}</li>)}
+              {result.clues.map((c) => <li key={c.statement_id}>{file.suspects.find((s) => s.id === c.suspect_id)?.name}: {c.truth}</li>)}
             </ul>
           </div>
 
