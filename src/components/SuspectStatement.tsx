@@ -7,8 +7,6 @@ export function SuspectStatement({ suspect, clues }: { suspect: Suspect; clues: 
   return (
     <article className="paper p-4" aria-label={`${suspect.name} 조서`}>
       <h2 className="font-type text-lg">{suspect.name} 조서</h2>
-      <p className="mt-1 text-xs text-muted-foreground">{suspect.age}세 · {suspect.job}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{suspect.relation}</p>
       <dl className="mt-3 divide-y divide-border">
         {statementEntries(suspect, clues).map(({ field, label, original, corrections }) => (
           <div key={field} className="py-2">
