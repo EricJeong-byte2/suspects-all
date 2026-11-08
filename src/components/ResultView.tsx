@@ -15,7 +15,7 @@ const STATE_FX = {
   C: { img: "contrast-125 saturate-150 brightness-110", rot: 5, cap: "비열하게 웃는다", stamp: "증거 불충분 방면 (RELEASED)", tone: "blue" as const },
 };
 
-export function ResultView({ result, solvedCount, onRetry }: { result: GameResult; solvedCount: number; onRetry: () => void }) {
+export function ResultView({ result, onRetry }: { result: GameResult; onRetry: () => void }) {
   const { profile } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);

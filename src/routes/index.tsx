@@ -157,9 +157,9 @@ function Main() {
         <div className="space-y-6">
           <section className="paper -rotate-1 p-5">
             <h3 className="font-type text-lg">사건 용의자</h3>
+            <p className="mt-1 text-xs text-muted-foreground">모두 의심스럽지만, 진범은 단 한 명입니다.</p>
             <div className="mt-3 grid grid-cols-4 gap-2">
               {CASE1.suspects.map((s, i) => {
-                const done = solved > 0 && state?.result?.success === true && state.result.suspect_id === s.id;
                 return (
                   <Polaroid
                     key={s.id}
@@ -167,9 +167,8 @@ function Main() {
                     name={s.name}
                     rotate={[-3, 2, -2, 3][i] ?? 0}
                     className="!p-1 !pb-7"
-                    imgClassName={done ? "" : "grayscale brightness-[0.35]"}
+                    imgClassName="grayscale brightness-[0.6]"
                   >
-                    {done && <span className="absolute left-1/2 top-1/3 -translate-x-1/2 stamp text-[10px] text-stamp-red">SOLVED</span>}
                   </Polaroid>
                 );
               })}

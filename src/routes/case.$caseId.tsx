@@ -225,7 +225,7 @@ function Game() {
             ))}
           </div>
         </div>
-        <ResultView result={st.result} solvedCount={solved} onRetry={retry} />
+        <ResultView result={st.result} onRetry={retry} />
       </DeskShell>
     );
   }
