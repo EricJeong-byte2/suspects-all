@@ -25,7 +25,7 @@ export async function handleVoice(request: Request) {
   const suspect = CASE1.suspects.find((s) => s.questions.some((q) => q.id === qid));
   const question = suspect?.questions.find((q) => q.id === qid);
   if (!suspect || !question) return fail("질문을 찾을 수 없습니다.", 400);
-  const v = VOICES[suspect.id] ?? VOICES.p;
+  const v = VOICES[suspect.id] ?? { voice: "Charon", tone: "차분하게" };
   const text = `${v.tone} 형사의 심문에 대답하듯 말하세요: ${question.a.map((s) => s.text).join(" ")}`;
   const upstream = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
     method: "POST",
