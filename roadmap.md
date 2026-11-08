@@ -1,7 +1,7 @@
 # Tasks
-- [ ] Show statements and current notebook notes while writing a report.
-- [ ] Add reversible answer exclusions without affecting lie scoring.
-- [ ] Replace multi-culprit endings with one fixed culprit and matching autopsy; verify scoring and investigation flows.
+- [x] Show statements and current notebook notes while writing a report.
+- [x] Add reversible answer exclusions without affecting lie scoring.
+- [x] Replace multi-culprit endings with one fixed culprit and matching autopsy; verify scoring and investigation flows.
 - [x] Add an interactive evidence board connecting suspects, discovered clues and notebook notes.
 - [x] Add authenticated AI Gateway reasoning review without culprit identification or secret answers.
 - [x] Verify AI output, stopping, evidence connections and mobile/desktop layouts.
