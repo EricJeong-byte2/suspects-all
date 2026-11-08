@@ -1,4 +1,5 @@
 # Tasks
+- [x] Polish both cases' interrogation dialogue without changing evidence or lie meanings; verify displayed answers.
 - [x] Show statements and current notebook notes while writing a report.
 - [x] Add reversible answer exclusions without affecting lie scoring.
 - [x] Replace multi-culprit endings with one fixed culprit and matching autopsy; verify scoring and investigation flows.
