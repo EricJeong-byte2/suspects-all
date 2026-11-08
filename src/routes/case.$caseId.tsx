@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { FileText, NotebookPen, Send, Users, Lock, Clock, Target, GitFork } from "lucide-react";
+import { FileText, NotebookPen, Send, Users, Lock, Clock, Target, GitFork, Settings, Volume2, VolumeX } from "lucide-react";
+import { isSoundOn, playClick, playVoice, useSound } from "@/lib/sound";
+import { Switch } from "@/components/ui/switch";
 import { CASE1, LEVEL_LABEL, type Suspect } from "@/data/case1";
 import { api, errMsg, fmtTime, DIFF_LABEL, type CaseState, type Clue } from "@/lib/game";
 import { useAuth } from "@/lib/auth";
@@ -37,7 +39,7 @@ export const Route = createFileRoute("/case/$caseId")({
 
 const ROT: number[] = [-3, 2.5, -1.5, 3.5];
 const rot = (i: number) => ROT[i % 4] ?? 0;
-type Tab = "record" | "suspects" | "notes" | "board";
+type Tab = "record" | "suspects" | "notes" | "board" | "settings";
 type Report = { suspect: string; motive: string; weapon: string; method: string };
 
 function Game() {
@@ -261,6 +263,7 @@ function Game() {
               <span className="ml-auto text-xs opacity-70">{st.questions_left[s.id]}</span>
             </SideBtn>
           ))}
+          <SideBtn on={tab === "settings"} onClick={() => setTab("settings")}><Settings className="h-4 w-4" />설정</SideBtn>
           <Button className="mt-4 font-type" onClick={() => setReportOpen(true)}><Send className="mr-1 h-4 w-4" />보고서 작성</Button>
         </nav>
 
@@ -276,6 +279,7 @@ function Game() {
               <Interrogation key={suspect.id} caseId={caseId} suspect={suspect} st={st} locked={grace} excluded={excluded} onExclude={changeExclusion} onState={setSt} onBack={() => setActive(null)} />
             </>
           )}
+          {tab === "settings" && <SettingsView />}
           {tab === "notes" && <div className="md:hidden"><Notes value={notes} onChange={setNotes} /></div>}
         </main>
 
@@ -294,11 +298,12 @@ function Game() {
         <div className="flex justify-center pb-2">
           <Button className="rounded-full px-6 font-type shadow-lg" onClick={() => setReportOpen(true)}><Send className="mr-1 h-4 w-4" />보고서 작성</Button>
         </div>
-        <nav className="grid grid-cols-4 border-t border-sidebar-border bg-sidebar font-type text-xs">
+        <nav className="grid grid-cols-5 border-t border-sidebar-border bg-sidebar font-type text-xs">
           <MobTab on={tab === "record"} onClick={() => setTab("record")} icon={<FileText className="h-5 w-5" />} t="조서" />
           <MobTab on={tab === "suspects"} onClick={() => { setTab("suspects"); setActive(null); }} icon={<Users className="h-5 w-5" />} t="용의자" />
           <MobTab on={tab === "notes"} onClick={() => setTab("notes")} icon={<NotebookPen className="h-5 w-5" />} t="메모" />
           <MobTab on={tab === "board"} onClick={() => setTab("board")} icon={<GitFork className="h-5 w-5" />} t="증거 보드" />
+          <MobTab on={tab === "settings"} onClick={() => setTab("settings")} icon={<Settings className="h-5 w-5" />} t="설정" />
         </nav>
       </div>
 
@@ -503,6 +508,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
                 );
               })}
             </div>
+            )}
           </div>
         ))}
         <div ref={logEnd} />
@@ -617,5 +623,21 @@ function ReportDialog({ open, onOpenChange, report, setReport, clues, notes, gra
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function SettingsView() {
+  const [on, setOn] = useSound();
+  return (
+    <div className="paper p-5 font-type">
+      <h2 className="text-lg">설정</h2>
+      <label className="mt-4 flex items-center justify-between gap-4 border border-border p-3">
+        <span className="flex items-center gap-2 text-sm">
+          {on ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          소리 (질문 효과음 · 용의자 목소리)
+        </span>
+        <Switch checked={on} onCheckedChange={setOn} aria-label="소리 켜기/끄기" />
+      </label>
+    </div>
   );
 }
