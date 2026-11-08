@@ -50,6 +50,13 @@
       "when": 1794118728318,
       "tag": "0006_enforce_case2_unlock",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794118923301,
+      "tag": "0007_verify_bar_case_rules",
+      "breakpoints": true
     }
   ]
 }
