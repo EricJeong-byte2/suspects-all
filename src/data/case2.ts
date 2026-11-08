@@ -292,7 +292,7 @@ export const CASE2: typeof CASE1 = {
             },
             {
               "id": "h8-2",
-              "text": "스탠드로 손님을 친 적은 없어요."
+              "text": "스탠드가 손님한테 부딪힌 적은 없어요."
             }
           ]
         }
@@ -428,7 +428,7 @@ export const CASE2: typeof CASE1 = {
             },
             {
               "id": "d8-2",
-              "text": "그걸로 대표를 때린 적은 없습니다."
+              "text": "대표를 때린 적은 없습니다."
             }
           ]
         }
