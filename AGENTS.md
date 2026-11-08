@@ -34,3 +34,5 @@ use the editor.
 - Public case text (questions, sentences with ids like `p2-2`) lives in `src/data/case*.ts`; secret data (lies, clues, keywords, endings) lives in private `case_*` tables keyed by the same ids. Why: keep ids in sync when editing content.
 - Result cards use html2canvas-pro, not html2canvas. Why: the theme uses oklch colors, which html2canvas cannot parse.
 - Suspect statement panels derive corrections from the current RPC-returned clues through statementEntries. Why: main records and selected-suspect panels must update together without exposing secret data.
+- Evidence boards derive from discovered RPC clues; AI reviews use an authenticated streaming route that reloads selected clues as the caller and never reads case secrets. Why: notes remain hypotheses and the assistant cannot bypass discovery or scoring.
+- Gateway provider denials persist in a service-role-only circuit breaker; clear it only after access restoration. Why: reloads must not replay a terminal denied request.
