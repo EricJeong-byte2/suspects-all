@@ -436,12 +436,14 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
   const ask = async (qid: string) => {
     setBusy(true);
     playClick();
+    // Start voice generation immediately so it overlaps the server round-trip.
+    const voice = isSoundOn() ? playVoice(qid).catch((e) => toast.error(errMsg(e))) : null;
     try {
       const next = await api.ask(caseId, qid);
-      if (isSoundOn()) {
+      if (voice) {
         setPending(qid);
         onState(next);
-        await playVoice(qid).catch((e) => toast.error(errMsg(e)));
+        await voice;
         setPending(null);
       } else onState(next);
       setTimeout(() => logEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
@@ -514,7 +516,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
         <div ref={logEnd} />
         {sel && (
           <div className="sticky bottom-24 mt-3 flex justify-end md:bottom-2">
-            <Button size="sm" variant="destructive" disabled={busy} onClick={flag} className="font-type shadow-lg">이 문장이 거짓말이다!</Button>
+            <Button size="sm" variant="destructive" disabled={busy} onClick={flag} className="font-type shadow-lg">너 이거 거짓말이지?</Button>
           </div>
         )}
       </div>
