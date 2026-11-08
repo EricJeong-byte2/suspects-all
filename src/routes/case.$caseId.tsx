@@ -565,7 +565,7 @@ function ReportDialog({ open, onOpenChange, report, setReport, clues, notes, gra
   ], []);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="paper h-[100dvh] max-w-none overflow-y-auto border-0 sm:h-auto sm:max-h-[92vh] sm:max-w-6xl">
+      <DialogContent className="paper bg-paper text-ink h-[100dvh] max-w-none overflow-y-auto border-0 sm:h-auto sm:max-h-[92vh] sm:max-w-6xl">
         <DialogHeader>
           <DialogTitle className="font-type text-2xl text-ink">최종 수사 보고서</DialogTitle>
           <DialogDescription className="font-type text-ink">
