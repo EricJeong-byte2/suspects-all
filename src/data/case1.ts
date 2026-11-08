@@ -1,7 +1,7 @@
-import imgP from "@/assets/suspect-p.jpg";
-import imgL from "@/assets/suspect-l.jpg";
-import imgM from "@/assets/suspect-m.jpg";
-import imgJ from "@/assets/suspect-j.jpg";
+import imgP from "@/assets/suspect-p-portrait.jpg";
+import imgL from "@/assets/suspect-l-portrait.jpg";
+import imgM from "@/assets/suspect-m-portrait.jpg";
+import imgJ from "@/assets/suspect-j-portrait.jpg";
 
 // Public case content only. Lie flags, clue truths and scoring keywords live in the
 // database and are never shipped to the browser.
