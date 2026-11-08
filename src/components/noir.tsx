@@ -19,7 +19,7 @@ export function Polaroid({
   children?: ReactNode;
 }) {
   return (
-    <div className={cn("polaroid relative", className)} style={{ transform: `rotate(${rotate}deg)` }}>
+    <div className={cn("relative", className)}>
       <div className="aspect-square overflow-hidden bg-walnut-dark">
         <img
           src={src}
@@ -30,7 +30,7 @@ export function Polaroid({
           className={cn("h-full w-full scale-[1.18] object-cover object-[50%_40%] transition", imgClassName)}
         />
       </div>
-      <div className="absolute inset-x-0 bottom-1 text-center font-hand text-2xl leading-8 text-ink">{name}</div>
+      <div className="mt-2 text-center font-sans text-sm leading-5 text-foreground">{name}</div>
       {children}
     </div>
   );

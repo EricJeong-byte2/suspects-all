@@ -8,6 +8,7 @@ import { api, errMsg, fmtTime, DIFF_LABEL, type CaseState, type Clue } from "@/l
 import { useAuth } from "@/lib/auth";
 import { DeskShell, Polaroid, RequireAuth } from "@/components/noir";
 import { ResultView } from "@/components/ResultView";
+import { SuspectStatement } from "@/components/SuspectStatement";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -238,7 +239,7 @@ function Game() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 pb-36 md:grid-cols-[200px_1fr_300px] md:pb-10">
+      <div className="mx-auto grid max-w-7xl gap-5 px-4 py-6 pb-36 md:grid-cols-[160px_minmax(0,1fr)_280px] md:pb-10 lg:grid-cols-[180px_minmax(0,1fr)_320px]">
         {/* desktop sidebar */}
         <nav className="hidden flex-col gap-2 md:flex">
           <SideBtn on={tab === "record"} onClick={() => setTab("record")}><FileText className="h-4 w-4" />사건 조서</SideBtn>
@@ -255,13 +256,21 @@ function Game() {
           {tab === "record" && <RecordView clues={st.clues} onPick={(id) => { setTab("suspects"); setActive(id); }} />}
           {tab === "suspects" && !suspect && <SuspectGrid st={st} onPick={setActive} />}
           {tab === "suspects" && suspect && (
-            <Interrogation key={suspect.id} caseId={caseId} suspect={suspect} st={st} locked={grace} onState={setSt} onBack={() => setActive(null)} />
+            <>
+              <div className="mb-5 md:hidden"><SuspectStatement suspect={suspect} clues={st.clues} /></div>
+              <Interrogation key={suspect.id} caseId={caseId} suspect={suspect} st={st} locked={grace} onState={setSt} onBack={() => setActive(null)} />
+            </>
           )}
           {tab === "notes" && <div className="md:hidden"><Notes value={notes} onChange={setNotes} /></div>}
         </main>
 
-        <aside className="hidden md:block">
-          <Notes value={notes} onChange={setNotes} />
+        <aside className="hidden min-w-0 md:block">
+          <div className="sticky top-20 flex flex-col gap-5">
+            {suspect ? <SuspectStatement suspect={suspect} clues={st.clues} /> : (
+              <div className="paper p-4"><h2 className="font-type text-lg">용의자 조서</h2><p className="mt-2 text-sm text-muted-foreground">용의자 미선택</p></div>
+            )}
+            <Notes value={notes} onChange={setNotes} />
+          </div>
         </aside>
       </div>
 
@@ -498,13 +507,14 @@ function Interrogation({ caseId, suspect, st, locked, onState, onBack }: {
 
 function Notes({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="lined rotate-[0.8deg] p-4 shadow-xl md:sticky md:top-20">
-      <p className="font-type text-xs text-muted-foreground">수사 수첩 (자동 저장)</p>
-      <textarea
+    <div className="lined p-4 shadow-xl">
+      <p className="font-type text-sm text-muted-foreground">수사수첩</p>
+      <Textarea
+        aria-label="수사수첩"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="떠오르는 모순을 적어두세요…"
-        className="mt-1 h-[60vh] w-full resize-none bg-transparent font-hand text-2xl leading-7 text-ink outline-none placeholder:text-muted-foreground md:h-[420px]"
+        placeholder="밝혀낸 단서를 메모해두세요."
+        className="mt-1 h-[60vh] min-h-40 w-full resize-none rounded-none border-0 bg-transparent p-0 font-sans text-sm leading-7 text-ink shadow-none placeholder:text-muted-foreground focus-visible:ring-0 md:h-[240px]"
       />
     </div>
   );
