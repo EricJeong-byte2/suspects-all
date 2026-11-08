@@ -6,12 +6,14 @@ import { useAuth } from "@/lib/auth";
 export function Polaroid({
   src,
   name,
+  showName = true,
   className,
   imgClassName,
   children,
 }: {
   src: string;
   name: string;
+  showName?: boolean;
   rotate?: number | undefined;
   className?: string | undefined;
   imgClassName?: string | undefined;
@@ -29,7 +31,7 @@ export function Polaroid({
           className={cn("h-full w-full object-cover object-[50%_40%] transition", imgClassName)}
         />
       </div>
-      <div className="mt-2 text-center font-sans text-sm leading-5 text-foreground">{name}</div>
+      {showName && <div className="mt-2 text-center font-sans text-sm leading-5 text-foreground">{name}</div>}
       {children}
     </div>
   );

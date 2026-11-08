@@ -431,7 +431,7 @@ function Interrogation({ caseId, suspect, st, locked, onState, onBack }: {
   return (
     <div className="space-y-5">
       <div className="flex items-start gap-4">
-        <div className="w-28 shrink-0 sm:w-36"><Polaroid src={suspect.img} name={suspect.name} rotate={-2} /></div>
+        <div className="w-28 shrink-0 sm:w-36"><Polaroid src={suspect.img} name={suspect.name} showName={false} /></div>
         <div className="paper flex-1 p-4 font-type text-sm">
           <button onClick={onBack} className="mb-1 text-xs text-muted-foreground underline">← 용의자 목록</button>
           <p className="text-lg">{suspect.name} ({suspect.age})</p>
@@ -451,22 +451,22 @@ function Interrogation({ caseId, suspect, st, locked, onState, onBack }: {
               {q.a.map((sn) => {
                 const f = st.flagged[sn.id];
                 return (
-                  <button
+                  <Button
+                    variant="ghost"
                     key={sn.id}
                     disabled={!!f || locked}
                     onClick={() => setSel(sel === sn.id ? null : sn.id)}
                     className={cn(
-                      "mr-1 rounded-sm px-0.5 text-left text-[15px] transition",
-                      !f && !locked && "hover:bg-postit/60",
-                      sel === sn.id && "bg-postit",
-                      f === "hit" && "strike-red text-muted-foreground",
-                      f === "miss" && "text-muted-foreground line-through decoration-muted-foreground",
+                      "mb-1 mr-1 inline-block h-auto max-w-full whitespace-normal rounded-sm border px-2 py-1 text-left text-[15px] font-normal leading-6 transition disabled:opacity-100",
+                      !f && !locked ? "border-border hover:border-redpen hover:bg-postit/60 hover:text-ink" : "border-transparent",
+                      sel === sn.id && "border-redpen bg-postit",
+                      f && "text-muted-foreground",
                     )}
                   >
-                    {sn.text}
-                    {f === "hit" && <span className="ml-1 font-hand text-xl text-redpen no-underline">거짓!</span>}
+                    <span className={cn(f === "hit" && "strike-red", f === "miss" && "line-through decoration-muted-foreground")}>{sn.text}</span>
+                    {f === "hit" && <span className="ml-1 font-sans text-base text-redpen">거짓!</span>}
                     {f === "miss" && <span className="ml-1 font-hand text-lg text-muted-foreground">✗</span>}
-                  </button>
+                  </Button>
                 );
               })}
             </p>
@@ -493,7 +493,8 @@ function Interrogation({ caseId, suspect, st, locked, onState, onBack }: {
                 onClick={() => ask(q.id)}
                 className="flex items-center gap-2 border border-border px-3 py-2 text-left text-sm transition hover:border-redpen disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {tierLocked ? <Lock className="h-4 w-4 shrink-0" /> : <span className="font-mono text-xs text-redpen">L{q.tier}</span>}
+                <span className="w-12 shrink-0 font-sans text-xs text-redpen">{q.tier === 1 ? "알리바이" : q.tier === 2 ? "동기" : "물증"}</span>
+                {tierLocked && <Lock className="h-4 w-4 shrink-0" />}
                 {tierLocked ? `${LEVEL_LABEL[q.tier]} 단계에서 열림 — 거짓말을 먼저 밝혀내세요` : q.q}
               </button>
             );
