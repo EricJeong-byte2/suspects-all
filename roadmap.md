@@ -16,3 +16,4 @@
 - [ ] Move sound control to a top-bar speaker toggle.
 - [ ] Add playable bar murder case with a single culprit and an ice weapon discarded onto a rainy road.
 - [ ] Connect case selection, evidence, reports, voices and leaderboard; verify both cases and unlock rules.
+- [ ] Remove excess space below suspect photos and hide the evidence board for later use.
