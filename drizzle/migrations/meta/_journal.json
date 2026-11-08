@@ -22,6 +22,20 @@
       "when": 1794106585414,
       "tag": "0002_ai_investigation_access_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794113560698,
+      "tag": "0003_fixed_case_culprit",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794113774184,
+      "tag": "0004_verify_fixed_culprit_rules",
+      "breakpoints": true
     }
   ]
 }

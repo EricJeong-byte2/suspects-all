@@ -36,3 +36,5 @@ use the editor.
 - Suspect statement panels derive corrections from the current RPC-returned clues through statementEntries. Why: main records and selected-suspect panels must update together without exposing secret data.
 - Evidence boards derive from discovered RPC clues; AI reviews use an authenticated streaming route that reloads selected clues as the caller and never reads case secrets. Why: notes remain hypotheses and the assistant cannot bypass discovery or scoring.
 - Gateway provider denials persist in a service-role-only circuit breaker; clear it only after access restoration. Why: reloads must not replay a terminal denied request.
+- Fixed culprit identity is private in case_answers and enforced by submit_report, including wrong-culprit rejection. Why: client selection must not define the case truth.
+- Reversible answer exclusions are personal browser-local marks, separate from RPC lie flags. Why: revising a hypothesis must not change official scoring or discovered evidence.

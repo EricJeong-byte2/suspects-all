@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { canFlagAnswer, toggleExclusion } from "@/lib/answer-exclusions";
 
 export const Route = createFileRoute("/case/$caseId")({
   head: () => ({
@@ -49,6 +50,19 @@ function Game() {
   const [tab, setTab] = useState<Tab>("record");
   const [active, setActive] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
+  const [excluded, setExcluded] = useState<string[]>([]);
+  const exclusionKey = `answer-exclusions:${profile?.name}:${profile?.tag}:${caseId}`;
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem(exclusionKey) ?? "[]");
+      setExcluded(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string") : []);
+    } catch { setExcluded([]); }
+  }, [exclusionKey]);
+  const changeExclusion = (id: string) => setExcluded((previous) => {
+    const next = toggleExclusion(previous, id);
+    try { localStorage.setItem(exclusionKey, JSON.stringify(next)); } catch { /* personal marks remain usable */ }
+    return next;
+  });
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "error">("saved");
   const [reportOpen, setReportOpen] = useState(false);
   const [timeUpOpen, setTimeUpOpen] = useState(false);
@@ -133,7 +147,7 @@ function Game() {
       const r = reportRef.current;
       if (!r.suspect) {
         if (!auto) { toast.error("범인을 한 명 지목해야 합니다."); return; }
-        r.suspect = CASE1.suspects[0]!.id; // auto-submit with empty choice: falls back so the record still closes
+        r.suspect = CASE1.suspects[0]?.id ?? ""; // auto-submit fallback; the server still validates the culprit
       }
       submittedRef.current = true;
       setSubmitting(true);
@@ -177,6 +191,8 @@ function Game() {
       setSt(s);
       setRemaining(s.remaining);
       setNotes("");
+      setExcluded([]);
+      try { localStorage.removeItem(exclusionKey); } catch { /* optional local persistence */ }
       setReport({ suspect: "", motive: "", weapon: "", method: "" });
       setTab("record");
       setActive(null);
@@ -263,7 +279,7 @@ function Game() {
           {tab === "suspects" && suspect && (
             <>
               <div className="mb-5 md:hidden"><SuspectStatement suspect={suspect} clues={st.clues} /></div>
-              <Interrogation key={suspect.id} caseId={caseId} suspect={suspect} st={st} locked={grace} onState={setSt} onBack={() => setActive(null)} />
+              <Interrogation key={suspect.id} caseId={caseId} suspect={suspect} st={st} locked={grace} excluded={excluded} onExclude={changeExclusion} onState={setSt} onBack={() => setActive(null)} />
             </>
           )}
           {tab === "notes" && <div className="md:hidden"><Notes value={notes} onChange={setNotes} /></div>}
@@ -297,6 +313,8 @@ function Game() {
         onOpenChange={(o) => { if (!grace) setReportOpen(o); }}
         report={report}
         setReport={setReport}
+        clues={st.clues}
+        notes={notes}
         grace={grace}
         remaining={remaining}
         submitting={submitting}
@@ -404,8 +422,8 @@ function SuspectGrid({ st, onPick }: { st: CaseState; onPick: (id: string) => vo
   );
 }
 
-function Interrogation({ caseId, suspect, st, locked, onState, onBack }: {
-  caseId: string; suspect: Suspect; st: CaseState; locked: boolean; onState: (s: CaseState) => void; onBack: () => void;
+function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onState, onBack }: {
+  caseId: string; suspect: Suspect; st: CaseState; locked: boolean; excluded: string[]; onExclude: (id: string) => void; onState: (s: CaseState) => void; onBack: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
@@ -423,7 +441,7 @@ function Interrogation({ caseId, suspect, st, locked, onState, onBack }: {
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
   const flag = async () => {
-    if (!sel) return;
+    if (!sel || !canFlagAnswer(sel, excluded, st.flagged, locked)) return;
     setBusy(true);
     try {
       const r = await api.flag(caseId, sel);
@@ -453,29 +471,35 @@ function Interrogation({ caseId, suspect, st, locked, onState, onBack }: {
         {asked.map((q) => (
           <div key={q.id} className="mt-2">
             <p className="font-type text-sm">Q. {q.q}</p>
-            <p className="pl-4">
+            <div className="space-y-1 pl-4">
               {q.a.map((sn) => {
                 const f = st.flagged[sn.id];
                 return (
+                  <div key={sn.id} className="flex items-start gap-1">
                   <Button
                     variant="ghost"
                     key={sn.id}
-                    disabled={!!f || locked}
+                    disabled={busy || !canFlagAnswer(sn.id, excluded, st.flagged, locked)}
                     onClick={() => setSel(sel === sn.id ? null : sn.id)}
                     className={cn(
                       "mb-1 mr-1 inline-block h-auto max-w-full whitespace-normal rounded-sm border px-2 py-1 text-left text-[15px] font-normal leading-6 transition disabled:opacity-100",
                       !f && !locked ? "border-border hover:border-redpen hover:bg-postit/60 hover:text-ink" : "border-transparent",
                       sel === sn.id && "border-redpen bg-postit",
                       f && "text-muted-foreground",
+                      excluded.includes(sn.id) && "border-dashed text-muted-foreground",
                     )}
                   >
                     <span className={cn(f === "hit" && "strike-red", f === "miss" && "line-through decoration-muted-foreground")}>{sn.text}</span>
                     {f === "hit" && <span className="ml-1 font-sans text-base text-redpen">거짓!</span>}
                     {f === "miss" && <span className="ml-1 font-hand text-lg text-muted-foreground">✗</span>}
                   </Button>
+                  {!f && <Button variant="ghost" size="sm" className="h-auto shrink-0 whitespace-normal px-2 py-1 text-xs text-muted-foreground" aria-label={`${sn.id} ${excluded.includes(sn.id) ? "제외 해제" : "거짓 제외"}`} aria-pressed={excluded.includes(sn.id)} onClick={() => { onExclude(sn.id); if (sel === sn.id) setSel(null); }}>
+                    {excluded.includes(sn.id) ? "제외 해제" : "거짓 제외"}
+                  </Button>}
+                  </div>
                 );
               })}
-            </p>
+            </div>
           </div>
         ))}
         <div ref={logEnd} />
@@ -527,10 +551,12 @@ function Notes({ value, onChange }: { value: string; onChange: (v: string) => vo
   );
 }
 
-function ReportDialog({ open, onOpenChange, report, setReport, grace, remaining, submitting, onSubmit }: {
+function ReportDialog({ open, onOpenChange, report, setReport, clues, notes, grace, remaining, submitting, onSubmit }: {
   open: boolean; onOpenChange: (o: boolean) => void; report: Report; setReport: (r: Report) => void;
   grace: boolean; remaining: number; submitting: boolean; onSubmit: () => void;
+  clues: Clue[]; notes: string;
 }) {
+  const [reference, setReference] = useState("case");
   const set = (k: keyof Report) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setReport({ ...report, [k]: e.target.value });
   const fields = useMemo(() => [
     { k: "motive" as const, t: "범행 동기 (15점)", ph: "예: 무엇 때문에 상무를 해치려 했는가" },
@@ -539,21 +565,23 @@ function ReportDialog({ open, onOpenChange, report, setReport, grace, remaining,
   ], []);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="paper h-[100dvh] max-w-none overflow-y-auto border-0 sm:h-auto sm:max-h-[92vh] sm:max-w-2xl">
+      <DialogContent className="paper bg-paper text-ink h-[100dvh] max-w-none overflow-y-auto border-0 sm:h-auto sm:max-h-[92vh] sm:max-w-6xl">
         <DialogHeader>
           <DialogTitle className="font-type text-2xl text-ink">최종 수사 보고서</DialogTitle>
           <DialogDescription className="font-type text-ink">
             {grace ? <span className="text-redpen">긴급 제출 — 남은 유예 {fmtTime(180 + remaining)} (시간 보너스 0점)</span> : `남은 수사 시간 ${fmtTime(remaining)}`}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-5">
+        <div className="grid min-w-0 gap-6 md:grid-cols-2">
+        <div className="min-w-0 space-y-5">
           <div>
             <p className="font-type text-sm">범인 지목 (25점) — 한 명을 선택하세요</p>
             <div className="mt-2 grid grid-cols-4 gap-2">
-              {CASE1.suspects.map((s, i) => (
-                <button key={s.id} onClick={() => setReport({ ...report, suspect: s.id })} className={cn("transition", report.suspect === s.id ? "scale-105" : "opacity-60")}>
-                  <Polaroid src={s.img} name={s.name} rotate={rot(i)} className={cn("!p-1 !pb-7", report.suspect === s.id && "outline outline-4 outline-redpen")} />
-                </button>
+              {CASE1.suspects.map((s) => (
+                <Button variant="ghost" key={s.id} aria-label={`${s.name} 범인 지목`} aria-pressed={report.suspect === s.id} onClick={() => setReport({ ...report, suspect: s.id })} className={cn("h-auto min-w-0 flex-col whitespace-normal p-1", report.suspect === s.id ? "outline outline-2 outline-redpen" : "opacity-60")}>
+                  <img src={s.img} alt={s.name} className="aspect-square w-full object-cover" />
+                  <span className="text-xs">{s.name}</span>
+                </Button>
               ))}
             </div>
           </div>
@@ -571,6 +599,18 @@ function ReportDialog({ open, onOpenChange, report, setReport, grace, remaining,
           <Button className="w-full font-type" disabled={submitting || !report.suspect} onClick={onSubmit}>
             {submitting ? "제출 중…" : "보고서 제출 · 영장 청구"}
           </Button>
+        </div>
+        <aside aria-label="보고서 참고 자료" className="min-w-0 space-y-4 border-t border-border pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+          <h2 className="font-type text-lg">조서 · 수사수첩</h2>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="참고 조서 선택">
+            <Button size="sm" variant={reference === "case" ? "secondary" : "ghost"} onClick={() => setReference("case")}>사건 조서</Button>
+            {CASE1.suspects.map((s) => <Button key={s.id} size="sm" variant={reference === s.id ? "secondary" : "ghost"} onClick={() => setReference(s.id)}>{s.name}</Button>)}
+          </div>
+          <div className="max-h-80 overflow-y-auto">
+            {reference === "case" ? <article className="text-sm leading-6"><h3 className="font-type">{CASE1.title} · 사건 조서</h3><p>{CASE1.victim.name} · {CASE1.place}</p><p>{CASE1.time}</p><p className="mt-2">{CASE1.found}</p><h4 className="mt-3 font-type">검시 소견</h4><ul className="list-disc pl-5">{CASE1.autopsy.map((text) => <li key={text}>{text}</li>)}</ul><p className="mt-2">{CASE1.forensics}</p></article> : CASE1.suspects.filter((s) => s.id === reference).map((s) => <SuspectStatement key={s.id} suspect={s} clues={clues} />)}
+          </div>
+          <section className="border-t border-border pt-3"><h3 className="font-type text-sm">수사수첩</h3><p className="mt-2 max-h-60 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-7">{notes || "(작성한 메모 없음)"}</p></section>
+        </aside>
         </div>
       </DialogContent>
     </Dialog>

@@ -11,6 +11,7 @@ export type Clue = {
 
 export type GameResult = {
   success: boolean;
+  culprit_correct?: boolean;
   grade: "S" | "A" | "B" | "C" | "F";
   state: "A" | "B" | "C";
   line: string;

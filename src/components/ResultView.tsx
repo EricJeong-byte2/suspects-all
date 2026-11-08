@@ -19,7 +19,8 @@ export function ResultView({ result, solvedCount, onRetry }: { result: GameResul
   const { profile } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
-  const suspect = CASE1.suspects.find((s) => s.id === result.suspect_id)!;
+  const suspect = CASE1.suspects.find((s) => s.id === result.suspect_id) ?? CASE1.suspects[0];
+  if (!suspect) return null;
   const fx = STATE_FX[result.state];
   const sc = result.scores as Record<"culprit"|"motive"|"weapon"|"method"|"rate"|"time_bonus"|"question_bonus"|"bonus", number>;
 
@@ -70,7 +71,7 @@ export function ResultView({ result, solvedCount, onRetry }: { result: GameResul
             <div>
               <p className="text-[10px] tracking-widest text-muted-foreground">누구든 범인이 될 수 있다</p>
               <p className="mt-1 text-sm">사건 「{CASE1.title}」</p>
-              <p className="text-xs text-muted-foreground">형사 {profile?.name} #{profile?.tag} · 해결 엔딩 {solvedCount}/4</p>
+              <p className="text-xs text-muted-foreground">형사 {profile?.name} #{profile?.tag} · {result.success ? "사건 해결" : "수사 미해결"}</p>
             </div>
             <div className="text-center">
               <p className="text-6xl text-redpen">{result.grade === "F" ? "기각" : result.grade}</p>
@@ -100,6 +101,7 @@ export function ResultView({ result, solvedCount, onRetry }: { result: GameResul
           <div className="paper p-6 font-type text-sm">
             <h2 className="text-lg">관문 판정</h2>
             <ul className="mt-2 space-y-1">
+              <Gate ok={result.culprit_correct ?? sc.culprit === 25} t="범인 지목 일치" />
               <Gate ok={result.gates.g1} t="1차 · 인과 입증 (동기/도구/수법 30점 이상)" />
               <Gate ok={result.gates.g2} t="2차 · 증거 충분 (검거율 50% 이상)" />
               <Gate ok={result.gates.g3} t="3차 · 최소 기준 (종합 50.0점 이상)" />
@@ -117,7 +119,7 @@ export function ResultView({ result, solvedCount, onRetry }: { result: GameResul
           </div>
 
           <div className="paper p-6">
-            <h2 className="font-type text-lg">{suspect.name} 루트 · 사건의 진실</h2>
+            <h2 className="font-type text-lg">사건의 진실 · 보고서 대조</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <Truth k="동기" v={result.truth.motive} mine={result.answers.motive} />
               <Truth k="도구" v={result.truth.weapon} mine={result.answers.weapon} />
@@ -130,7 +132,7 @@ export function ResultView({ result, solvedCount, onRetry }: { result: GameResul
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button onClick={onRetry} className="font-type">다른 결말 찾기 (재도전)</Button>
+            <Button onClick={onRetry} className="font-type">다시 수사하기</Button>
             <Button asChild variant="secondary" className="font-type"><Link to="/leaderboard">명예의 전당</Link></Button>
             <Button asChild variant="outline" className="font-type"><Link to="/">수사본부</Link></Button>
           </div>

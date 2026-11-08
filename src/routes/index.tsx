@@ -15,9 +15,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "수사본부 — 누구든 범인이 될 수 있다" },
-      { name: "description", content: "사건을 고르고 4명의 용의자 중 누구의 거짓말을 증명할지 선택하세요." },
+      { name: "description", content: "네 명의 용의자 사이에서 단서와 검시 소견을 연결해 단 한 명의 범인을 밝혀내세요." },
       { property: "og:title", content: "누구든 범인이 될 수 있다 — 한국형 추리 수사 게임" },
-      { property: "og:description", content: "4명의 용의자, 4개의 결말. 30분 안에 거짓말을 밝혀내세요." },
+      { property: "og:description", content: "네 명의 용의자, 단 한 명의 범인. 30분 안에 사건의 진실을 밝혀내세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -91,7 +91,7 @@ function Main() {
     }
   };
 
-  const solved = completions.length;
+  const solved = state?.best_score != null ? 1 : 0;
   const unlocked = 1 + (state?.best_grade && ["S", "A", "B"].includes(state.best_grade) ? 1 : 0);
 
   return (
@@ -113,7 +113,7 @@ function Main() {
 
       <section className="paper mt-6 grid grid-cols-2 gap-4 p-5 font-type md:grid-cols-5 md:-rotate-[0.5deg]">
         <Stat k="형사" v={`${profile!.name} #${profile!.tag}`} />
-        <Stat k="해결한 엔딩" v={`${solved} / 4`} />
+        <Stat k="해결한 사건" v={`${solved} / 1`} />
         <Stat k="최고 점수" v={state?.best_score != null ? Number(state.best_score).toFixed(1) : "—"} />
         <Stat k="최고 등급" v={state?.best_grade ?? "—"} />
         <Stat k="해금 사건" v={`${unlocked} / ${CASES.length}`} />
@@ -124,7 +124,7 @@ function Main() {
           <p className="font-type text-xs text-muted-foreground">{CASE1.subtitle}</p>
           <h2 className="mt-1 font-type text-2xl">사건 #1 「{CASE1.title}」</h2>
           <p className="mt-3 text-sm leading-relaxed">{CASE1.summary}</p>
-          <p className="mt-3 font-hand text-2xl text-redpen">넷 중 누구의 거짓말을 증명하느냐에 따라 결말이 달라진다.</p>
+          <p className="mt-3 font-sans text-lg text-redpen">네 사람은 비밀을 숨기고 있다. 살인을 저지른 사람은 단 한 명.</p>
 
           {state?.status === "in_progress" && (
             <Button className="mt-4 w-full font-type" variant="secondary" onClick={() => nav({ to: "/case/$caseId", params: { caseId: "case1" } })}>
@@ -156,10 +156,10 @@ function Main() {
 
         <div className="space-y-6">
           <section className="paper -rotate-1 p-5">
-            <h3 className="font-type text-lg">엔딩 도감</h3>
+            <h3 className="font-type text-lg">사건 용의자</h3>
             <div className="mt-3 grid grid-cols-4 gap-2">
               {CASE1.suspects.map((s, i) => {
-                const done = completions.includes(s.id);
+                const done = solved > 0 && state?.result?.success === true && state.result.suspect_id === s.id;
                 return (
                   <Polaroid
                     key={s.id}
