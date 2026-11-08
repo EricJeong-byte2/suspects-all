@@ -15,6 +15,13 @@
       "when": 1794099962525,
       "tag": "0001_weapon_keywords_single_group",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794106585414,
+      "tag": "0002_ai_investigation_access_blocks",
+      "breakpoints": true
     }
   ]
 }

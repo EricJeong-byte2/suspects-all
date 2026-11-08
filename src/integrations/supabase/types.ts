@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_investigation_access_blocks: {
+        Row: {
+          blocked_at: string
+          message: string
+          model_id: string
+          status: number
+        }
+        Insert: {
+          blocked_at?: string
+          message: string
+          model_id: string
+          status: number
+        }
+        Update: {
+          blocked_at?: string
+          message?: string
+          model_id?: string
+          status?: number
+        }
+        Relationships: []
+      }
       case_answers: {
         Row: {
           case_id: string

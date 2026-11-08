@@ -1,4 +1,7 @@
 # Tasks
+- [ ] Add an interactive evidence board connecting suspects, discovered clues and notebook notes.
+- [ ] Add authenticated AI Gateway reasoning review without culprit identification or secret answers.
+- [ ] Verify AI output, stopping, evidence connections and mobile/desktop layouts.
 - [x] Move the selected suspect's statement above the notebook on the right.
 - [x] Update statements immediately using confirmed clues.
 - [x] Replace handwriting fonts and notebook placeholder.
