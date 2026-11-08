@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { api, fmtTime } from "@/lib/game";
-import { CASE1 } from "@/data/case1";
+import { CASE_FILES, getCase } from "@/data/cases";
+import { SoundToggle } from "@/components/SoundToggle";
 import { DeskShell, RequireAuth } from "@/components/noir";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -25,17 +26,21 @@ export const Route = createFileRoute("/leaderboard")({
 });
 
 function Board() {
+  const [caseId, setCaseId] = useState("case1");
+  const file = getCase(caseId);
   const [rows, setRows] = useState<Awaited<ReturnType<typeof api.leaderboard>> | null>(null);
   useEffect(() => {
-    api.leaderboard("case1").then(setRows).catch(() => setRows([]));
-  }, []);
+    setRows(null);
+    api.leaderboard(caseId).then(setRows).catch(() => setRows([]));
+  }, [caseId]);
   return (
     <DeskShell>
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <Button asChild variant="secondary" size="sm" className="font-type"><Link to="/">← 수사본부</Link></Button>
+        <div className="flex justify-between"><Button asChild variant="secondary" size="sm" className="font-type"><Link to="/">← 수사본부</Link></Button><SoundToggle /></div>
+        <div className="mt-4 flex gap-2" role="group" aria-label="기록 사건 선택">{CASE_FILES.map((item) => <Button key={item.id} variant={caseId === item.id ? "secondary" : "outline"} onClick={() => setCaseId(item.id)}>{item.title}</Button>)}</div>
         <div className="paper clip mt-6 -rotate-[0.5deg] p-6">
           <p className="font-type text-xs tracking-widest text-muted-foreground">HALL OF FAME</p>
-          <h1 className="font-type text-2xl">명예의 전당 · 「{CASE1.title}」</h1>
+          <h1 className="font-type text-2xl">명예의 전당 · 「{file?.title}」</h1>
           <p className="font-hand text-xl text-redpen">점수 높은 순 → 빠른 순 → 먼저 해결한 순</p>
           <table className="mt-4 w-full font-type text-sm">
             <thead>
