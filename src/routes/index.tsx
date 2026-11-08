@@ -173,7 +173,6 @@ function Main() {
                     src={s.img}
                     name={s.name}
                     rotate={[-3, 2, -2, 3][i] ?? 0}
-                    className="!p-1 !pb-7"
                     imgClassName="grayscale brightness-[0.6]"
                   >
                   </Polaroid>

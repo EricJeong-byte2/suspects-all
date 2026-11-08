@@ -28,7 +28,7 @@ begin
     update public.progress set rate=100 where user_id=u and case_id='case2';
     result := public.submit_report('case2',answer.suspect_id,answer.true_motive,answer.true_weapon,answer.true_method);
     if not (result->>'success')::boolean or result->>'line'<>answer.line_a then raise exception 'Single confession required'; end if;
-    if (result->'scores'->>'weapon')::int<>15 then raise exception 'Ice answer must earn 15 points'; end if;
+    if (result->'scores'->>'weapon')::numeric<>15 then raise exception 'Ice answer must earn 15 points'; end if;
     raise exception using errcode='ZX002',message='Rollback verified bar case fixtures';
   exception when sqlstate 'ZX002' then null;
   end;
