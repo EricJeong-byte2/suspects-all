@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { CASE1 } from "@/data/case1";
+import { CASE_FILES } from "@/data/cases";
 
 const MODEL = "google/gemini-3.1-flash-tts-preview";
 const VOICES: Record<string, { voice: string; tone: string }> = {
@@ -7,6 +7,10 @@ const VOICES: Record<string, { voice: string; tone: string }> = {
   l: { voice: "Kore", tone: "30대 여성 비서가 조심스럽고 단정하게" },
   m: { voice: "Puck", tone: "젊은 남성 직원이 초조하고 빠르게" },
   j: { voice: "Fenrir", tone: "50대 남성이 퉁명스럽고 낮게" },
+  b: { voice: "Charon", tone: "36세 남성 바텐더가 낮고 절제된 목소리로" },
+  h: { voice: "Kore", tone: "32세 여성 재즈 보컬이 또렷하고 차분하게" },
+  d: { voice: "Fenrir", tone: "44세 남성 유통업자가 거칠고 단호하게" },
+  w: { voice: "Puck", tone: "27세 남성 납품 기사가 긴장한 빠른 말투로" },
 };
 
 export async function handleVoice(request: Request) {
@@ -34,7 +38,7 @@ export async function handleVoice(request: Request) {
     spoken = result.line;
   } else {
     const qid = String(body.questionId ?? "");
-    const suspect = CASE1.suspects.find((s) => s.questions.some((q) => q.id === qid));
+    const suspect = CASE_FILES.flatMap((file) => file.suspects).find((s) => s.questions.some((q) => q.id === qid));
     const question = suspect?.questions.find((q) => q.id === qid);
     if (!suspect || !question) return fail("질문을 찾을 수 없습니다.", 400);
     suspectId = suspect.id;

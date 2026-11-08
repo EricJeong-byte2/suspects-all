@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, GitFork, Link2, Loader2, Plus, Square } from "lucide-react";
-import { CASE1 } from "@/data/case1";
+import { getCase } from "@/data/cases";
 import type { Clue } from "@/lib/game";
 import type { EvidenceReview } from "@/lib/evidence";
 import { useAuth } from "@/lib/auth";
@@ -34,8 +34,9 @@ export function EvidenceBoard({ caseId, clues, notes, onNotes, onPick }: {
     setSelected((old) => [...old.filter((id) => ids.includes(id)), ...fresh]);
     known.current = new Set(ids);
   }, [clues]);
+  const file = getCase(caseId);
   const nodes = [
-    ...CASE1.suspects.map((s) => ({ id: `suspect:${s.id}`, label: s.name })),
+    ...(file?.suspects ?? []).map((s) => ({ id: `suspect:${s.id}`, label: s.name })),
     ...clues.map((c) => ({ id: c.statement_id, label: `${c.statement_id} · ${labels[c.field]}` })),
     ...(notes.trim() ? [{ id: "메모", label: "수사수첩 메모" }] : []),
   ];
@@ -80,11 +81,11 @@ export function EvidenceBoard({ caseId, clues, notes, onNotes, onPick }: {
   };
   return <section className="min-w-0 space-y-7" aria-label="증거 보드">
     <header className="flex flex-wrap items-end justify-between gap-2 border-b border-brass/40 pb-3">
-      <div><p className="font-type text-xs text-brass">{CASE1.subtitle}</p><h1 className="mt-1 font-type text-2xl">증거 보드</h1></div>
+      <div><p className="font-type text-xs text-brass">{file?.subtitle}</p><h1 className="mt-1 font-type text-2xl">증거 보드</h1></div>
       <span className="font-mono text-xs text-brass">발견 {clues.length} · 연결 {connections.length}</span>
     </header>
     <div className="space-y-5">
-      {CASE1.suspects.map((s) => {
+      {(file?.suspects ?? []).map((s) => {
         const mine = clues.filter((c) => c.suspect_id === s.id);
         return <div key={s.id} className="border-b border-sidebar-border pb-5">
           <Button variant="ghost" onClick={() => onPick(s.id)} className="mb-3 h-auto justify-start px-0 hover:bg-transparent hover:text-brass">

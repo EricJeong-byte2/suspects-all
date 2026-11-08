@@ -46,6 +46,7 @@ export type CaseState = {
 };
 
 const ERR: Record<string, string> = {
+  case_locked: "사건 #1에서 B등급 이상을 달성해야 열립니다.",
   time_up: "수사 시간이 종료되어 심문할 수 없습니다.",
   already_asked: "이미 사용한 질문입니다.",
   no_questions_left: "이 용의자에게 남은 질문이 없습니다.",
