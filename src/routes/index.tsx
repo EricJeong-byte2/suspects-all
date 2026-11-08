@@ -74,7 +74,7 @@ function Main() {
   const [selected, setSelected] = useState("case1");
   const state = states[selected];
   const file = CASE_FILES.find((item) => item.id === selected) ?? CASE_FILES[0];
-  const unlocked = canStartCase("case2", states.case1?.best_grade);
+  const unlocked = canStartCase("case2", states["case1"]?.best_grade);
   const [diff, setDiff] = useState<"easy" | "normal" | "hard">("normal");
   const [busy, setBusy] = useState(false);
 
@@ -124,7 +124,7 @@ function Main() {
       </section>
 
       <div role="group" aria-label="사건 선택" className="mt-8 flex gap-2">
-        {CASE_FILES.map((item, i) => <Button key={item.id} variant={selected === item.id ? "secondary" : "outline"} onClick={() => setSelected(item.id)} className="h-auto min-w-0 flex-1 whitespace-normal font-type">{i + 1}. {item.title}{!canStartCase(item.id, states.case1?.best_grade) && <Lock className="h-4 w-4 shrink-0" />}</Button>)}
+        {CASE_FILES.map((item, i) => <Button key={item.id} variant={selected === item.id ? "secondary" : "outline"} onClick={() => setSelected(item.id)} className="h-auto min-w-0 flex-1 whitespace-normal font-type">{i + 1}. {item.title}{!canStartCase(item.id, states["case1"]?.best_grade) && <Lock className="h-4 w-4 shrink-0" />}</Button>)}
       </div>
       <div className="mt-5 grid gap-6 md:grid-cols-[1.4fr_1fr]">
         <article className="paper clip rotate-[0.6deg] p-6">
@@ -156,7 +156,7 @@ function Main() {
               </button>
             ))}
           </div>
-          <Button className="mt-3 w-full font-type" disabled={busy || !canStartCase(selected, states.case1?.best_grade)} onClick={start}>
+          <Button className="mt-3 w-full font-type" disabled={busy || !canStartCase(selected, states["case1"]?.best_grade)} onClick={start}>
             {state ? "새 수사 시작 (재도전)" : "수사 개시"}
           </Button>
         </article>

@@ -2,10 +2,10 @@ import imgb from "@/assets/bar-suspect-b.jpg";
 import imgh from "@/assets/bar-suspect-h.jpg";
 import imgd from "@/assets/bar-suspect-d.jpg";
 import imgw from "@/assets/bar-suspect-w.jpg";
-import type { Suspect } from "./case1";
+import type { CASE1 } from "./case1";
 
 // Public statements only; solutions and discovered corrections stay in private case tables.
-export const CASE2 = {
+export const CASE2: typeof CASE1 = {
   "id": "case2",
   "title": "빗속의 마지막 잔",
   "subtitle": "사건번호 2026-마포-1108",
