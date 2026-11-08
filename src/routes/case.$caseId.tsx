@@ -118,7 +118,7 @@ function Game() {
   }, [inProgress, save]);
 
   useEffect(() => {
-    if (!inProgress || !loaded || notes === st?.notes) return;
+    if (!inProgress || !loaded || notes === st?.notes) return undefined;
     setSaveStatus("saving");
     const t = setTimeout(save, 1200);
     return () => clearTimeout(t);
