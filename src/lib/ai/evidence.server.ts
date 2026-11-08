@@ -49,7 +49,10 @@ export async function handleEvidenceReview(request: Request) {
   const iterator = result.fullStream[Symbol.asyncIterator]();
   // Wait for upstream headers/errors, but never wait for the complete generation.
   let first;
-  try { first = await iterator.next(); } catch { return fail("AI 응답을 시작하지 못했습니다.", request.signal.aborted ? 499 : 502); }
+  try {
+    first = await iterator.next();
+    while (!first.done && first.value.type === "start") first = await iterator.next();
+  } catch { return fail("AI 응답을 시작하지 못했습니다.", request.signal.aborted ? 499 : 502); }
   async function errorInfo(error: unknown) {
     const e = error as { statusCode?: number; responseBody?: string; message?: string };
     let payload: { message?: string; error?: { message?: string }; type?: string } = {};
