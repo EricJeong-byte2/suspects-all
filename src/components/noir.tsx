@@ -6,7 +6,6 @@ import { useAuth } from "@/lib/auth";
 export function Polaroid({
   src,
   name,
-  rotate = 0,
   className,
   imgClassName,
   children,
@@ -19,7 +18,7 @@ export function Polaroid({
   children?: ReactNode;
 }) {
   return (
-    <div className={cn("polaroid relative", className)} style={{ transform: `rotate(${rotate}deg)` }}>
+    <div className={cn("relative !p-0", className)}>
       <div className="aspect-square overflow-hidden bg-walnut-dark">
         <img
           src={src}
@@ -27,10 +26,10 @@ export function Polaroid({
           width={816}
           height={816}
           loading="lazy"
-          className={cn("h-full w-full scale-[1.18] object-cover object-[50%_40%] transition", imgClassName)}
+          className={cn("h-full w-full object-cover object-[50%_40%] transition", imgClassName)}
         />
       </div>
-      <div className="absolute inset-x-0 bottom-1 text-center font-hand text-2xl leading-8 text-ink">{name}</div>
+      <div className="mt-2 text-center font-sans text-sm leading-5 text-foreground">{name}</div>
       {children}
     </div>
   );

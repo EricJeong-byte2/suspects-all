@@ -135,7 +135,7 @@
   --color-stamp-blue: var(--stamp-blue);
   --color-postit: var(--postit);
   --font-sans: "IBM Plex Sans KR", system-ui, sans-serif;
-  --font-hand: "Nanum Pen Script", cursive;
+  --font-hand: "IBM Plex Sans KR", system-ui, sans-serif;
   --font-type: "Special Elite", "Nanum Gothic Coding", monospace;
   --font-mono: "JetBrains Mono", "Nanum Gothic Coding", monospace;
 }
