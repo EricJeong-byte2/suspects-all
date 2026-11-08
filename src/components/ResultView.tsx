@@ -8,11 +8,29 @@ import { useAuth } from "@/lib/auth";
 import { Polaroid, Stamp } from "@/components/noir";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import expr_p_a from "@/assets/expr-p-a.jpg";
+import expr_p_b from "@/assets/expr-p-b.jpg";
+import expr_p_c from "@/assets/expr-p-c.jpg";
+import expr_l_a from "@/assets/expr-l-a.jpg";
+import expr_l_b from "@/assets/expr-l-b.jpg";
+import expr_l_c from "@/assets/expr-l-c.jpg";
+import expr_m_a from "@/assets/expr-m-a.jpg";
+import expr_m_b from "@/assets/expr-m-b.jpg";
+import expr_m_c from "@/assets/expr-m-c.jpg";
+import expr_j_a from "@/assets/expr-j-a.jpg";
+import expr_j_b from "@/assets/expr-j-b.jpg";
+import expr_j_c from "@/assets/expr-j-c.jpg";
+const EXPR: Record<string, Record<"A"|"B"|"C", string>> = {
+  p: { A: expr_p_a, B: expr_p_b, C: expr_p_c },
+  l: { A: expr_l_a, B: expr_l_b, C: expr_l_c },
+  m: { A: expr_m_a, B: expr_m_b, C: expr_m_c },
+  j: { A: expr_j_a, B: expr_j_b, C: expr_j_c },
+};
 
 const STATE_FX = {
-  A: { img: "grayscale brightness-75", rot: -6, cap: "고개를 떨군다", stamp: "체포 완료 (ARRESTED)", tone: "red" as const },
-  B: { img: "sepia blur-[0.6px] brightness-90 translate-x-2", rot: 3, cap: "시선을 피한다", stamp: "구속 수사 (DETAINED)", tone: "orange" as const },
-  C: { img: "contrast-125 saturate-150 brightness-110", rot: 5, cap: "비열하게 웃는다", stamp: "증거 불충분 방면 (RELEASED)", tone: "blue" as const },
+  A: { img: "", rot: -6, cap: "고개를 떨군다", stamp: "체포 완료 (ARRESTED)", tone: "red" as const },
+  B: { img: "", rot: 3, cap: "비열하게 웃는다", stamp: "구속 수사 (DETAINED)", tone: "orange" as const },
+  C: { img: "", rot: 5, cap: "형사를 비웃는다", stamp: "증거 불충분 방면 (RELEASED)", tone: "blue" as const },
 };
 
 export function ResultView({ result, onRetry }: { result: GameResult; onRetry: () => void }) {
@@ -58,7 +76,7 @@ export function ResultView({ result, onRetry }: { result: GameResult; onRetry: (
       <div className="grid gap-8 md:grid-cols-[320px_1fr]">
         <div className="space-y-6">
           <div className="relative mx-auto w-64">
-            <Polaroid src={suspect.img} name={suspect.name} rotate={fx.rot} imgClassName={fx.img}>
+            <Polaroid src={EXPR[suspect.id]?.[result.state] ?? suspect.img} name={suspect.name} rotate={fx.rot} imgClassName={fx.img}>
               <span className="absolute -right-6 top-1/2 font-hand text-2xl text-postit drop-shadow">{fx.cap}</span>
             </Polaroid>
             <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">
