@@ -1,0 +1,155 @@
+import { useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { Download } from "lucide-react";
+import { CASE1 } from "@/data/case1";
+import { fmtTime, type GameResult } from "@/lib/game";
+import { useAuth } from "@/lib/auth";
+import { Polaroid, Stamp } from "@/components/noir";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const STATE_FX = {
+  A: { img: "grayscale brightness-75", rot: -6, cap: "고개를 떨군다", stamp: "체포 완료 (ARRESTED)", tone: "red" as const },
+  B: { img: "sepia blur-[0.6px] brightness-90 translate-x-2", rot: 3, cap: "시선을 피한다", stamp: "구속 수사 (DETAINED)", tone: "orange" as const },
+  C: { img: "contrast-125 saturate-150 brightness-110", rot: 5, cap: "비열하게 웃는다", stamp: "증거 불충분 방면 (RELEASED)", tone: "blue" as const },
+};
+
+export function ResultView({ result, solvedCount, onRetry }: { result: GameResult; solvedCount: number; onRetry: () => void }) {
+  const { profile } = useAuth();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [saving, setSaving] = useState(false);
+  const suspect = CASE1.suspects.find((s) => s.id === result.suspect_id)!;
+  const fx = STATE_FX[result.state];
+  const sc = result.scores;
+
+  const savePng = async () => {
+    if (!cardRef.current) return;
+    setSaving(true);
+    try {
+      await document.fonts.ready;
+      const { default: html2canvas } = await import("html2canvas-pro");
+      const canvas = await html2canvas(cardRef.current, { scale: 2, useCORS: true, backgroundColor: null });
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `누구든범인_${suspect.name}_${result.grade}.png`;
+      a.click();
+    } catch {
+      toast.error("이미지 저장에 실패했습니다. 다시 시도해 주세요.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const rows: [string, string][] = [
+    ["범인 지목", `${sc.culprit} / 25`],
+    ["범행 동기", `${sc.motive} / 15`],
+    ["범행 도구", `${sc.weapon} / 15`],
+    ["수법 및 모순", `${sc.method} / 15`],
+    ["검거율 점수", `${sc.rate} / 30 (검거율 ${Number(result.rate)}%)`],
+    ["시간 보너스", `${sc.time_bonus}${result.grace ? " (유예 제출 · 0점 동결)" : ""}`],
+    ["질문 보너스", `${sc.question_bonus} (잔여 ${result.questions_left}회)`],
+    ["보너스 합계", `${sc.bonus} / 10`],
+  ];
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8 pb-24">
+      <div className="grid gap-8 md:grid-cols-[320px_1fr]">
+        <div className="space-y-6">
+          <div className="relative mx-auto w-64">
+            <Polaroid src={suspect.img} name={suspect.name} rotate={fx.rot} imgClassName={fx.img}>
+              <span className="absolute -right-6 top-1/2 font-hand text-2xl text-postit drop-shadow">{fx.cap}</span>
+            </Polaroid>
+            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">
+              <Stamp tone={fx.tone} className="bg-paper/70">{fx.stamp}</Stamp>
+            </div>
+          </div>
+
+          {/* shareable card */}
+          <div ref={cardRef} className="paper mx-auto flex aspect-[9/16] w-64 flex-col justify-between p-5 font-type">
+            <div>
+              <p className="text-[10px] tracking-widest text-muted-foreground">누구든 범인이 될 수 있다</p>
+              <p className="mt-1 text-sm">사건 「{CASE1.title}」</p>
+              <p className="text-xs text-muted-foreground">형사 {profile?.name} #{profile?.tag} · 해결 엔딩 {solvedCount}/4</p>
+            </div>
+            <div className="text-center">
+              <p className="text-6xl text-redpen">{result.grade === "F" ? "기각" : result.grade}</p>
+              <p className="mt-2 text-3xl">{result.final.toFixed(1)}점</p>
+              <p className="mt-1 text-xs">소요 {fmtTime(result.elapsed)} · 지목 {suspect.name}</p>
+            </div>
+            <div className="text-center">
+              <Stamp tone={fx.tone} className="text-sm">{fx.stamp}</Stamp>
+            </div>
+          </div>
+          <Button onClick={savePng} disabled={saving} className="mx-auto flex font-type">
+            <Download className="mr-1 h-4 w-4" /> 결과 카드 PNG 저장
+          </Button>
+        </div>
+
+        <div className="space-y-6">
+          <div className="paper clip p-6">
+            <p className="font-type text-xs text-muted-foreground">{result.success ? "체포 영장 발부" : "체포 영장 기각"}</p>
+            <h1 className="font-type text-3xl">
+              {result.success ? `${result.grade}등급 · ${result.final.toFixed(1)}점` : `영장 기각 · ${result.final.toFixed(1)}점`}
+            </h1>
+            <p className="mt-4 font-hand text-2xl leading-8 text-ink">{result.line}</p>
+            {!result.success && <p className="mt-2 font-type text-xs text-muted-foreground">영장 기각 기록은 명예의 전당에 반영되지 않습니다.</p>}
+            {result.success && result.grade === "C" && <p className="mt-2 font-type text-xs text-muted-foreground">체포는 성공했지만 다음 사건 해금은 B등급 이상부터입니다.</p>}
+          </div>
+
+          <div className="paper p-6 font-type text-sm">
+            <h2 className="text-lg">관문 판정</h2>
+            <ul className="mt-2 space-y-1">
+              <Gate ok={result.gates.g1} t="1차 · 인과 입증 (동기/도구/수법 30점 이상)" />
+              <Gate ok={result.gates.g2} t="2차 · 증거 충분 (검거율 50% 이상)" />
+              <Gate ok={result.gates.g3} t="3차 · 최소 기준 (종합 50.0점 이상)" />
+            </ul>
+            <h2 className="mt-5 text-lg">항목별 점수</h2>
+            <table className="mt-2 w-full">
+              <tbody>
+                {rows.map(([k, v]) => (
+                  <tr key={k} className="border-b border-border"><td className="py-1">{k}</td><td className="text-right">{v}</td></tr>
+                ))}
+                <tr><td className="py-2 font-bold">최종 점수</td><td className="text-right font-bold">{result.final.toFixed(1)} / 110</td></tr>
+              </tbody>
+            </table>
+            <p className="mt-2 text-xs text-muted-foreground">남은 시간 {fmtTime(result.remaining)} · 소요 {fmtTime(result.elapsed)}</p>
+          </div>
+
+          <div className="paper p-6">
+            <h2 className="font-type text-lg">{suspect.name} 루트 · 사건의 진실</h2>
+            <dl className="mt-3 space-y-3 text-sm">
+              <Truth k="동기" v={result.truth.motive} mine={result.answers.motive} />
+              <Truth k="도구" v={result.truth.weapon} mine={result.answers.weapon} />
+              <Truth k="수법" v={result.truth.method} mine={result.answers.method} />
+            </dl>
+            <h3 className="mt-4 font-type text-sm">획득 단서 {result.clues.length}개</h3>
+            <ul className="mt-1 list-disc pl-5 text-xs">
+              {result.clues.map((c) => <li key={c.statement_id}>{CASE1.suspects.find((s) => s.id === c.suspect_id)?.name}: {c.truth}</li>)}
+            </ul>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={onRetry} className="font-type">다른 결말 찾기 (재도전)</Button>
+            <Button asChild variant="secondary" className="font-type"><Link to="/leaderboard">명예의 전당</Link></Button>
+            <Button asChild variant="outline" className="font-type"><Link to="/">수사본부</Link></Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Gate({ ok, t }: { ok: boolean; t: string }) {
+  return <li className={cn(ok ? "text-ink" : "text-redpen")}>{ok ? "■ 통과" : "□ 탈락"} — {t}</li>;
+}
+
+function Truth({ k, v, mine }: { k: string; v: string; mine: string }) {
+  return (
+    <div>
+      <dt className="font-type text-xs text-muted-foreground">{k}</dt>
+      <dd>{v}</dd>
+      <dd className="font-hand text-xl text-redpen">내 보고서: {mine || "(미기재)"}</dd>
+    </div>
+  );
+}
