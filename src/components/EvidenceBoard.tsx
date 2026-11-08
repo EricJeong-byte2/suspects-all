@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, GitFork, Link2, Loader2, Plus, Square, Trash2 } from "lucide-react";
+import { ArrowRight, Check, GitFork, Link2, Loader2, Plus, Square } from "lucide-react";
 import { CASE1 } from "@/data/case1";
 import type { Clue } from "@/lib/game";
 import type { EvidenceReview } from "@/lib/evidence";
@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 
 const labels = { alibi: "알리바이 모순", motive: "동기", evidence: "물증" };
 type Connection = { from: string; to: string; reason: string };
@@ -28,6 +27,13 @@ export function EvidenceBoard({ caseId, clues, notes, onNotes, onPick }: {
   const [received, setReceived] = useState(false);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
+  const known = useRef(new Set(clues.map((c) => c.statement_id)));
+  useEffect(() => {
+    const ids = clues.map((c) => c.statement_id);
+    const fresh = ids.filter((id) => !known.current.has(id));
+    setSelected((old) => [...old.filter((id) => ids.includes(id)), ...fresh]);
+    known.current = new Set(ids);
+  }, [clues]);
   const nodes = [
     ...CASE1.suspects.map((s) => ({ id: `suspect:${s.id}`, label: s.name })),
     ...clues.map((c) => ({ id: c.statement_id, label: `${c.statement_id} · ${labels[c.field]}` })),

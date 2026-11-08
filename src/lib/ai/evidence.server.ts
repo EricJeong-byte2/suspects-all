@@ -71,7 +71,7 @@ export async function handleEvidenceReview(request: Request) {
         emit({ type: "progress" });
         let item = first;
         while (!item.done) {
-          if (item.value.type === "error") { const e = await errorInfo(item.value.error); emit({ type: "error", ...e }); controller.close(); return; }
+          if (item.value.type === "error") { const e = await errorInfo(item.value.error); emit({ type: "error", ...e }); return; }
           if (item.value.type === "text-delta" || item.value.type === "reasoning-delta") emit({ type: "progress" });
           item = await iterator.next();
         }

@@ -29,7 +29,7 @@ export function createResponsesCall(
     messages,
     abortSignal: request.signal,
     maxRetries: 0,
-    output,
+    ...(output ? { output } : {}),
     providerOptions: {
       openai: {
         store: false,
