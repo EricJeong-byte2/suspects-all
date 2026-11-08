@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Game authority lives in Postgres RPCs (start_case, ask_question, flag_statement, save_progress, submit_report, get_leaderboard); client tables are SELECT-only. Why: lie flags, clue truths and scoring keywords must never reach the browser.
+- Public case text (questions, sentences with ids like `p2-2`) lives in `src/data/case*.ts`; secret data (lies, clues, keywords, endings) lives in private `case_*` tables keyed by the same ids. Why: keep ids in sync when editing content.
+- Result cards use html2canvas-pro, not html2canvas. Why: the theme uses oklch colors, which html2canvas cannot parse.
