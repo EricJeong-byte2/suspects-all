@@ -68,7 +68,6 @@ function Game() {
   const [timeUpOpen, setTimeUpOpen] = useState(false);
   const [report, setReport] = useState<Report>({ suspect: "", motive: "", weapon: "", method: "" });
   const [submitting, setSubmitting] = useState(false);
-  const [solved, setSolved] = useState(0);
   const [diff, setDiff] = useState<"easy" | "normal" | "hard">("normal");
   const submittedRef = useRef(false);
   const remRef = useRef(remaining);
@@ -78,8 +77,6 @@ function Game() {
   const reportRef = useRef(report);
   reportRef.current = report;
 
-  const loadSolved = () =>
-    supabase.from("case_completions").select("suspect_id").eq("case_id", caseId).then(({ data }) => setSolved(data?.length ?? 0));
 
   useEffect(() => {
     api.state(caseId).then((s) => {
@@ -94,7 +91,6 @@ function Game() {
       }
       setLoaded(true);
     });
-    loadSolved();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [caseId]);
 
@@ -157,8 +153,7 @@ function Game() {
         setSt((s) => (s ? { ...s, status: res.success ? "completed" : "failed", result: res } : s));
         setReportOpen(false);
         setTimeUpOpen(false);
-        loadSolved();
-        window.scrollTo(0, 0);
+            window.scrollTo(0, 0);
       } catch (e) {
         submittedRef.current = false;
         toast.error(errMsg(e));
