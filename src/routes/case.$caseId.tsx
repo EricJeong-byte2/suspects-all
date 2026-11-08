@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FileText, NotebookPen, Send, Users, Lock, Clock, Target, GitFork } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { CASE1, LEVEL_LABEL, type Suspect } from "@/data/case1";
 import { api, errMsg, fmtTime, DIFF_LABEL, type CaseState, type Clue } from "@/lib/game";
 import { useAuth } from "@/lib/auth";
