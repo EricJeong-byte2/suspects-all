@@ -427,10 +427,18 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
   const avail = suspect.questions.filter((q) => !st.asked.includes(q.id));
   const logEnd = useRef<HTMLDivElement>(null);
 
+  const [pending, setPending] = useState<string | null>(null);
   const ask = async (qid: string) => {
     setBusy(true);
+    playClick();
     try {
-      onState(await api.ask(caseId, qid));
+      const next = await api.ask(caseId, qid);
+      if (isSoundOn()) {
+        setPending(qid);
+        onState(next);
+        await playVoice(qid).catch((e) => toast.error(errMsg(e)));
+        setPending(null);
+      } else onState(next);
       setTimeout(() => logEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
@@ -465,7 +473,8 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
         {asked.map((q) => (
           <div key={q.id} className="mt-2">
             <p className="font-type text-sm">Q. {q.q}</p>
-            <div className="space-y-1 pl-4">
+            {pending === q.id ? <p className="pl-4 font-type text-sm text-muted-foreground animate-pulse">{suspect.name}이(가) 대답하는 중…</p> : (
+            <div className="space-y-1 pl-4 animate-in fade-in">
               {q.a.map((sn) => {
                 const f = st.flagged[sn.id];
                 return (

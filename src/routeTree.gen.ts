@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as ApiEvidenceReviewRouteImport } from './routes/api/evidence-review'
+import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 import { Route as CaseCaseIdRouteImport } from './routes/case.$caseId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const ApiEvidenceReviewRoute = ApiEvidenceReviewRouteImport.update({
   path: '/api/evidence-review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVoiceRoute = ApiVoiceRouteImport.update({
+  id: '/api/voice',
+  path: '/api/voice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CaseCaseIdRoute = CaseCaseIdRouteImport.update({
   id: '/case/$caseId',
   path: '/case/$caseId',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/leaderboard': typeof LeaderboardRoute
   '/api/evidence-review': typeof ApiEvidenceReviewRoute
+  '/api/voice': typeof ApiVoiceRoute
   '/case/$caseId': typeof CaseCaseIdRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/leaderboard': typeof LeaderboardRoute
   '/api/evidence-review': typeof ApiEvidenceReviewRoute
+  '/api/voice': typeof ApiVoiceRoute
   '/case/$caseId': typeof CaseCaseIdRoute
 }
 export interface FileRoutesById {
@@ -61,20 +69,33 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/leaderboard': typeof LeaderboardRoute
   '/api/evidence-review': typeof ApiEvidenceReviewRoute
+  '/api/voice': typeof ApiVoiceRoute
   '/case/$caseId': typeof CaseCaseIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/leaderboard' | '/api/evidence-review' | '/case/$caseId'
+    | '/'
+    | '/auth'
+    | '/leaderboard'
+    | '/api/evidence-review'
+    | '/api/voice'
+    | '/case/$caseId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/leaderboard' | '/api/evidence-review' | '/case/$caseId'
+  to:
+    | '/'
+    | '/auth'
+    | '/leaderboard'
+    | '/api/evidence-review'
+    | '/api/voice'
+    | '/case/$caseId'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/leaderboard'
     | '/api/evidence-review'
+    | '/api/voice'
     | '/case/$caseId'
   fileRoutesById: FileRoutesById
 }
@@ -83,6 +104,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   LeaderboardRoute: typeof LeaderboardRoute
   ApiEvidenceReviewRoute: typeof ApiEvidenceReviewRoute
+  ApiVoiceRoute: typeof ApiVoiceRoute
   CaseCaseIdRoute: typeof CaseCaseIdRoute
 }
 
@@ -116,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEvidenceReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/voice': {
+      id: '/api/voice'
+      path: '/api/voice'
+      fullPath: '/api/voice'
+      preLoaderRoute: typeof ApiVoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/case/$caseId': {
       id: '/case/$caseId'
       path: '/case/$caseId'
@@ -131,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   LeaderboardRoute: LeaderboardRoute,
   ApiEvidenceReviewRoute: ApiEvidenceReviewRoute,
+  ApiVoiceRoute: ApiVoiceRoute,
   CaseCaseIdRoute: CaseCaseIdRoute,
 }
 export const routeTree = rootRouteImport
