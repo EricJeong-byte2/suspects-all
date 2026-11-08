@@ -43,6 +43,13 @@
       "when": 1794114095170,
       "tag": "0005_single_ending",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794118728318,
+      "tag": "0006_enforce_case2_unlock",
+      "breakpoints": true
     }
   ]
 }
