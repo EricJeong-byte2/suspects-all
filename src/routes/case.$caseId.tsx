@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { FileText, NotebookPen, Send, Users, Lock, Clock, Target } from "lucide-react";
+import { FileText, NotebookPen, Send, Users, Lock, Clock, Target, GitFork } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CASE1, LEVEL_LABEL, type Suspect } from "@/data/case1";
 import { api, errMsg, fmtTime, DIFF_LABEL, type CaseState, type Clue } from "@/lib/game";
@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { DeskShell, Polaroid, RequireAuth } from "@/components/noir";
 import { ResultView } from "@/components/ResultView";
 import { SuspectStatement } from "@/components/SuspectStatement";
+import { EvidenceBoard } from "@/components/EvidenceBoard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/case/$caseId")({
 
 const ROT: number[] = [-3, 2.5, -1.5, 3.5];
 const rot = (i: number) => ROT[i % 4] ?? 0;
-type Tab = "record" | "suspects" | "notes";
+type Tab = "record" | "suspects" | "notes" | "board";
 type Report = { suspect: string; motive: string; weapon: string; method: string };
 
 function Game() {
@@ -243,6 +244,7 @@ function Game() {
         {/* desktop sidebar */}
         <nav className="hidden flex-col gap-2 md:flex">
           <SideBtn on={tab === "record"} onClick={() => setTab("record")}><FileText className="h-4 w-4" />사건 조서</SideBtn>
+          <SideBtn on={tab === "board"} onClick={() => setTab("board")}><GitFork className="h-4 w-4" />증거 보드</SideBtn>
           {CASE1.suspects.map((s) => (
             <SideBtn key={s.id} on={tab === "suspects" && active === s.id} onClick={() => { setTab("suspects"); setActive(s.id); }}>
               <Users className="h-4 w-4" />{s.name}
@@ -253,6 +255,9 @@ function Game() {
         </nav>
 
         <main className="min-w-0">
+          <div className={cn(tab !== "board" && "hidden")}>
+            <EvidenceBoard key={`${caseId}:${st.difficulty}`} caseId={caseId} clues={st.clues} notes={notes} onNotes={setNotes} onPick={(id) => { setTab("suspects"); setActive(id); }} />
+          </div>
           {tab === "record" && <RecordView clues={st.clues} onPick={(id) => { setTab("suspects"); setActive(id); }} />}
           {tab === "suspects" && !suspect && <SuspectGrid st={st} onPick={setActive} />}
           {tab === "suspects" && suspect && (
@@ -279,10 +284,11 @@ function Game() {
         <div className="flex justify-center pb-2">
           <Button className="rounded-full px-6 font-type shadow-lg" onClick={() => setReportOpen(true)}><Send className="mr-1 h-4 w-4" />보고서 작성</Button>
         </div>
-        <nav className="grid grid-cols-3 border-t border-sidebar-border bg-sidebar font-type text-xs">
+        <nav className="grid grid-cols-4 border-t border-sidebar-border bg-sidebar font-type text-xs">
           <MobTab on={tab === "record"} onClick={() => setTab("record")} icon={<FileText className="h-5 w-5" />} t="조서" />
           <MobTab on={tab === "suspects"} onClick={() => { setTab("suspects"); setActive(null); }} icon={<Users className="h-5 w-5" />} t="용의자" />
           <MobTab on={tab === "notes"} onClick={() => setTab("notes")} icon={<NotebookPen className="h-5 w-5" />} t="메모" />
+          <MobTab on={tab === "board"} onClick={() => setTab("board")} icon={<GitFork className="h-5 w-5" />} t="증거 보드" />
         </nav>
       </div>
 
