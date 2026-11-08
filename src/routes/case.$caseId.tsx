@@ -389,7 +389,7 @@ function RecordView({ file, clues, onPick }: { file: CaseFile; clues: Clue[]; on
           return (
             <div key={s.id} className="paper relative p-4" style={{ transform: `rotate(${rot(i) / 3}deg)` }}>
               <div className="flex gap-3">
-                <button onClick={() => onPick(s.id)} className="w-24 shrink-0"><Polaroid src={s.img} name={s.name} rotate={rot(i)} /></button>
+                <button onClick={() => onPick(s.id)} className="w-24 shrink-0"><Polaroid src={s.img} name={s.name} showName={!(file.id === "case1" && s.id === "m")} rotate={rot(i)} /></button>
                 <div className="min-w-0">
                   <p className="font-type text-sm">{s.name} ({s.age}) · {s.job}</p>
                   <p className="text-xs text-muted-foreground">{s.relation}</p>
