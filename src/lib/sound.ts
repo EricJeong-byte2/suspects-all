@@ -54,7 +54,8 @@ export function stopVoice() {
 }
 
 /** Plays the suspect's spoken answer. Resolves once playback starts (or fails). */
-export async function playVoice(questionId: string): Promise<void> {
+export async function playVoice(target: string | { caseId: string }): Promise<void> {
+  const payload = typeof target === "string" ? { questionId: target } : { resultCase: target.caseId };
   if (!isSoundOn()) return;
   stopVoice();
   const { data } = await supabase.auth.getSession();
@@ -63,7 +64,7 @@ export async function playVoice(questionId: string): Promise<void> {
   const res = await fetch("/api/voice", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ questionId }),
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     let msg = "목소리를 불러오지 못했습니다.";

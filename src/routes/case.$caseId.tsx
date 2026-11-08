@@ -428,7 +428,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
   const [sel, setSel] = useState<string | null>(null);
   const level = 1 + st.clues.filter((c) => c.suspect_id === suspect.id).length;
   const left = st.questions_left[suspect.id] ?? 0;
-  const asked = suspect.questions.filter((q) => st.asked.includes(q.id));
+  const asked = st.asked.map((id) => suspect.questions.find((q) => q.id === id)).filter((q): q is NonNullable<typeof q> => !!q);
   const avail = suspect.questions.filter((q) => !st.asked.includes(q.id));
   const logEnd = useRef<HTMLDivElement>(null);
 

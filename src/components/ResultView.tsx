@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { playVoice, stopVoice } from "@/lib/sound";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Download } from "lucide-react";
@@ -42,6 +43,11 @@ export function ResultView({ result, onRetry }: { result: GameResult; onRetry: (
   const fx = STATE_FX[result.state];
   const sc = result.scores as Record<"culprit"|"motive"|"weapon"|"method"|"rate"|"time_bonus"|"question_bonus"|"bonus", number>;
 
+  useEffect(() => {
+    playVoice({ caseId: CASE1.id }).catch(() => undefined);
+    return () => stopVoice();
+  }, []);
+
   const savePng = async () => {
     if (!cardRef.current) return;
     setSaving(true);
@@ -76,9 +82,7 @@ export function ResultView({ result, onRetry }: { result: GameResult; onRetry: (
       <div className="grid gap-8 md:grid-cols-[320px_1fr]">
         <div className="space-y-6">
           <div className="relative mx-auto w-64">
-            <Polaroid src={EXPR[suspect.id]?.[result.state] ?? suspect.img} name={suspect.name} rotate={fx.rot} imgClassName={fx.img}>
-              <span className="absolute -right-6 top-1/2 font-hand text-2xl text-postit drop-shadow">{fx.cap}</span>
-            </Polaroid>
+            <Polaroid src={EXPR[suspect.id]?.[result.state] ?? suspect.img} name={suspect.name} rotate={fx.rot} imgClassName={fx.img} />
             <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">
               <Stamp tone={fx.tone} className="bg-paper/70">{fx.stamp}</Stamp>
             </div>

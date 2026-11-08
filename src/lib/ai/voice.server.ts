@@ -20,13 +20,28 @@ export async function handleVoice(request: Request) {
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: user, error } = await client.auth.getUser(token);
   if (error || !user.user) return fail("로그인 상태를 확인해 주세요.", 401);
-  let qid = "";
-  try { qid = String((await request.json()).questionId ?? ""); } catch { return fail("질문을 확인해 주세요.", 400); }
-  const suspect = CASE1.suspects.find((s) => s.questions.some((q) => q.id === qid));
-  const question = suspect?.questions.find((q) => q.id === qid);
-  if (!suspect || !question) return fail("질문을 찾을 수 없습니다.", 400);
-  const v = VOICES[suspect.id] ?? { voice: "Charon", tone: "차분하게" };
-  const text = `${v.tone} 형사의 심문에 대답하듯 말하세요: ${question.a.map((s) => s.text).join(" ")}`;
+  let body: { questionId?: unknown; resultCase?: unknown } = {};
+  try { body = await request.json(); } catch { return fail("질문을 확인해 주세요.", 400); }
+  let suspectId = "";
+  let spoken = "";
+  if (typeof body.resultCase === "string") {
+    // Result line is read back as the caller (RLS/RPC), never from secret tables.
+    const authed = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
+    const { data: st } = await authed.rpc("get_case_state" as never, { p_case: body.resultCase } as never);
+    const result = (st as { result?: { line?: string; suspect_id?: string } } | null)?.result;
+    if (!result?.line || !result.suspect_id) return fail("결과를 찾을 수 없습니다.", 400);
+    suspectId = result.suspect_id;
+    spoken = result.line;
+  } else {
+    const qid = String(body.questionId ?? "");
+    const suspect = CASE1.suspects.find((s) => s.questions.some((q) => q.id === qid));
+    const question = suspect?.questions.find((q) => q.id === qid);
+    if (!suspect || !question) return fail("질문을 찾을 수 없습니다.", 400);
+    suspectId = suspect.id;
+    spoken = question.a.map((s) => s.text).join(" ");
+  }
+  const v = VOICES[suspectId] ?? { voice: "Charon", tone: "차분하게" };
+  const text = `${v.tone} 형사에게 말하듯 연기하세요: ${spoken}`;
   const upstream = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
     method: "POST",
     headers: { Authorization: `Bearer ${aiKey}`, "Content-Type": "application/json" },
