@@ -9,3 +9,7 @@
 - [x] Update statements immediately using confirmed clues.
 - [x] Replace handwriting fonts and notebook placeholder.
 - [x] Display frameless suspect photos and verify desktop/mobile flow.
+- [x] 범인 1명·엔딩 1개로 변경
+- [x] 질문 선택 효과음
+- [x] 설정 탭 소리 on/off
+- [x] 답변 시 용의자 음성(TTS)
