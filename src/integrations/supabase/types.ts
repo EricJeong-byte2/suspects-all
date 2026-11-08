@@ -14,13 +14,317 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      case_answers: {
+        Row: {
+          case_id: string
+          line_a: string
+          line_b: string
+          line_c: string
+          method_kw: Json
+          motive_kw: Json
+          suspect_id: string
+          true_method: string
+          true_motive: string
+          true_weapon: string
+          weapon_kw: Json
+        }
+        Insert: {
+          case_id: string
+          line_a: string
+          line_b: string
+          line_c: string
+          method_kw: Json
+          motive_kw: Json
+          suspect_id: string
+          true_method: string
+          true_motive: string
+          true_weapon: string
+          weapon_kw: Json
+        }
+        Update: {
+          case_id?: string
+          line_a?: string
+          line_b?: string
+          line_c?: string
+          method_kw?: Json
+          motive_kw?: Json
+          suspect_id?: string
+          true_method?: string
+          true_motive?: string
+          true_weapon?: string
+          weapon_kw?: Json
+        }
+        Relationships: []
+      }
+      case_completions: {
+        Row: {
+          best_grade: string
+          best_score: number
+          case_id: string
+          first_cleared_at: string
+          id: string
+          suspect_id: string
+          user_id: string
+        }
+        Insert: {
+          best_grade: string
+          best_score: number
+          case_id: string
+          first_cleared_at?: string
+          id?: string
+          suspect_id: string
+          user_id: string
+        }
+        Update: {
+          best_grade?: string
+          best_score?: number
+          case_id?: string
+          first_cleared_at?: string
+          id?: string
+          suspect_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      case_lies: {
+        Row: {
+          case_id: string
+          field: string
+          level: number
+          statement_id: string
+          struck: string
+          suspect_id: string
+          truth: string
+        }
+        Insert: {
+          case_id: string
+          field: string
+          level: number
+          statement_id: string
+          struck: string
+          suspect_id: string
+          truth: string
+        }
+        Update: {
+          case_id?: string
+          field?: string
+          level?: number
+          statement_id?: string
+          struck?: string
+          suspect_id?: string
+          truth?: string
+        }
+        Relationships: []
+      }
+      case_questions: {
+        Row: {
+          case_id: string
+          question_id: string
+          suspect_id: string
+          tier: number
+        }
+        Insert: {
+          case_id: string
+          question_id: string
+          suspect_id: string
+          tier: number
+        }
+        Update: {
+          case_id?: string
+          question_id?: string
+          suspect_id?: string
+          tier?: number
+        }
+        Relationships: []
+      }
+      leaderboard_entries: {
+        Row: {
+          case_id: string
+          completed_at: string
+          elapsed_seconds: number
+          grade: string
+          id: string
+          score: number
+          suspect_id: string
+          user_id: string
+        }
+        Insert: {
+          case_id: string
+          completed_at?: string
+          elapsed_seconds: number
+          grade: string
+          id?: string
+          score: number
+          suspect_id: string
+          user_id: string
+        }
+        Update: {
+          case_id?: string
+          completed_at?: string
+          elapsed_seconds?: number
+          grade?: string
+          id?: string
+          score?: number
+          suspect_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          name: string
+          tag: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          name: string
+          tag: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          tag?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      progress: {
+        Row: {
+          asked: Json
+          best_grade: string | null
+          best_rate: number | null
+          best_score: number | null
+          case_id: string
+          clues: Json
+          difficulty: string
+          flagged: Json
+          grade: string | null
+          id: string
+          last_saved_at: string
+          notes: string
+          questions_left: Json
+          rate: number
+          report_answers: Json | null
+          result: Json | null
+          selected_culprit: string | null
+          started_at: string
+          status: string
+          time_left: number
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          asked?: Json
+          best_grade?: string | null
+          best_rate?: number | null
+          best_score?: number | null
+          case_id: string
+          clues?: Json
+          difficulty?: string
+          flagged?: Json
+          grade?: string | null
+          id?: string
+          last_saved_at?: string
+          notes?: string
+          questions_left?: Json
+          rate?: number
+          report_answers?: Json | null
+          result?: Json | null
+          selected_culprit?: string | null
+          started_at?: string
+          status?: string
+          time_left?: number
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          asked?: Json
+          best_grade?: string | null
+          best_rate?: number | null
+          best_score?: number | null
+          case_id?: string
+          clues?: Json
+          difficulty?: string
+          flagged?: Json
+          grade?: string | null
+          id?: string
+          last_saved_at?: string
+          notes?: string
+          questions_left?: Json
+          rate?: number
+          report_answers?: Json | null
+          result?: Json | null
+          selected_culprit?: string | null
+          started_at?: string
+          status?: string
+          time_left?: number
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      _kw_score: { Args: { answer: string; groups: Json }; Returns: number }
+      _norm: { Args: { t: string }; Returns: string }
+      _public_state: {
+        Args: { p: Database["public"]["Tables"]["progress"]["Row"] }
+        Returns: Json
+      }
+      _remaining: {
+        Args: { p: Database["public"]["Tables"]["progress"]["Row"] }
+        Returns: number
+      }
+      ask_question: {
+        Args: { p_case: string; p_question: string }
+        Returns: Json
+      }
+      claim_detective_name: { Args: { p_name: string }; Returns: Json }
+      flag_statement: {
+        Args: { p_case: string; p_statement: string }
+        Returns: Json
+      }
+      get_case_state: { Args: { p_case: string }; Returns: Json }
+      get_leaderboard: {
+        Args: { p_case: string }
+        Returns: {
+          completed_at: string
+          elapsed_seconds: number
+          grade: string
+          is_me: boolean
+          name: string
+          rank: number
+          score: number
+          tag: number
+        }[]
+      }
+      save_progress: {
+        Args: { p_case: string; p_notes: string; p_time_left: number }
+        Returns: Json
+      }
+      start_case: {
+        Args: { p_case: string; p_difficulty: string }
+        Returns: Json
+      }
+      submit_report: {
+        Args: {
+          p_case: string
+          p_method: string
+          p_motive: string
+          p_suspect: string
+          p_weapon: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
