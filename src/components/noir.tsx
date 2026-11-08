@@ -13,9 +13,9 @@ export function Polaroid({
 }: {
   src: string;
   name: string;
-  rotate?: number;
-  className?: string;
-  imgClassName?: string;
+  rotate?: number | undefined;
+  className?: string | undefined;
+  imgClassName?: string | undefined;
   children?: ReactNode;
 }) {
   return (

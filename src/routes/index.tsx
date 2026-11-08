@@ -165,7 +165,7 @@ function Main() {
                     key={s.id}
                     src={s.img}
                     name={s.name}
-                    rotate={[-3, 2, -2, 3][i]}
+                    rotate={[-3, 2, -2, 3][i] ?? 0}
                     className="!p-1 !pb-7"
                     imgClassName={done ? "" : "grayscale brightness-[0.35]"}
                   >

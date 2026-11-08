@@ -58,7 +58,7 @@ const ERR: Record<string, string> = {
 
 export function errMsg(e: unknown): string {
   const m = (e as { message?: string })?.message ?? String(e);
-  for (const k of Object.keys(ERR)) if (m.includes(k)) return ERR[k];
+  for (const k of Object.keys(ERR)) if (m.includes(k)) return ERR[k] ?? m;
   return "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 }
 

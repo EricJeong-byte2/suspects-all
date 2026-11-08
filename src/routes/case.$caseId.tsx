@@ -33,7 +33,8 @@ export const Route = createFileRoute("/case/$caseId")({
   ),
 });
 
-const ROT = [-3, 2.5, -1.5, 3.5];
+const ROT: number[] = [-3, 2.5, -1.5, 3.5];
+const rot = (i: number) => ROT[i % 4] ?? 0;
 type Tab = "record" | "suspects" | "notes";
 type Report = { suspect: string; motive: string; weapon: string; method: string };
 
@@ -129,8 +130,8 @@ function Game() {
       if (submittedRef.current) return;
       const r = reportRef.current;
       if (!r.suspect) {
-        if (!auto) return toast.error("범인을 한 명 지목해야 합니다.");
-        r.suspect = CASE1.suspects[0].id; // auto-submit with empty choice: falls back so the record still closes
+        if (!auto) { toast.error("범인을 한 명 지목해야 합니다."); return; }
+        r.suspect = CASE1.suspects[0]!.id; // auto-submit with empty choice: falls back so the record still closes
       }
       submittedRef.current = true;
       setSubmitting(true);
@@ -353,9 +354,9 @@ function RecordView({ clues, onPick }: { clues: Clue[]; onPick: (id: string) => 
             );
           };
           return (
-            <div key={s.id} className="paper relative p-4" style={{ transform: `rotate(${ROT[i] / 3}deg)` }}>
+            <div key={s.id} className="paper relative p-4" style={{ transform: `rotate(${rot(i) / 3}deg)` }}>
               <div className="flex gap-3">
-                <button onClick={() => onPick(s.id)} className="w-24 shrink-0"><Polaroid src={s.img} name={s.name} rotate={ROT[i]} className="!p-1.5 !pb-7" /></button>
+                <button onClick={() => onPick(s.id)} className="w-24 shrink-0"><Polaroid src={s.img} name={s.name} rotate={rot(i)} className="!p-1.5 !pb-7" /></button>
                 <div className="min-w-0">
                   <p className="font-type text-sm">{s.name} ({s.age}) · {s.job}</p>
                   <p className="text-xs text-muted-foreground">{s.relation}</p>
@@ -380,7 +381,7 @@ function SuspectGrid({ st, onPick }: { st: CaseState; onPick: (id: string) => vo
     <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
       {CASE1.suspects.map((s, i) => (
         <button key={s.id} onClick={() => onPick(s.id)} className="text-left">
-          <Polaroid src={s.img} name={s.name} rotate={ROT[i]} />
+          <Polaroid src={s.img} name={s.name} rotate={rot(i)} />
           <p className="mt-3 text-center font-type text-xs">{s.job} · 질문 {st.questions_left[s.id]}회</p>
         </button>
       ))}
@@ -534,7 +535,7 @@ function ReportDialog({ open, onOpenChange, report, setReport, grace, remaining,
             <div className="mt-2 grid grid-cols-4 gap-2">
               {CASE1.suspects.map((s, i) => (
                 <button key={s.id} onClick={() => setReport({ ...report, suspect: s.id })} className={cn("transition", report.suspect === s.id ? "scale-105" : "opacity-60")}>
-                  <Polaroid src={s.img} name={s.name} rotate={ROT[i]} className={cn("!p-1 !pb-7", report.suspect === s.id && "outline outline-4 outline-redpen")} />
+                  <Polaroid src={s.img} name={s.name} rotate={rot(i)} className={cn("!p-1 !pb-7", report.suspect === s.id && "outline outline-4 outline-redpen")} />
                 </button>
               ))}
             </div>

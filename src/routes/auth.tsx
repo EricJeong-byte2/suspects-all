@@ -36,10 +36,10 @@ function AuthPage() {
     if (session) nav({ to: "/" });
   }, [session, nav]);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email)) return toast.error("올바른 이메일을 입력하세요.");
-    if (pw.length < 6) return toast.error("비밀번호는 6자 이상이어야 합니다.");
+    if (!/^\S+@\S+\.\S+$/.test(email)) { toast.error("올바른 이메일을 입력하세요."); return; }
+    if (pw.length < 6) { toast.error("비밀번호는 6자 이상이어야 합니다."); return; }
     setBusy(true);
     try {
       if (mode === "up") {

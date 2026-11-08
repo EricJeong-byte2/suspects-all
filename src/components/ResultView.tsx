@@ -21,7 +21,7 @@ export function ResultView({ result, solvedCount, onRetry }: { result: GameResul
   const [saving, setSaving] = useState(false);
   const suspect = CASE1.suspects.find((s) => s.id === result.suspect_id)!;
   const fx = STATE_FX[result.state];
-  const sc = result.scores;
+  const sc = result.scores as Record<"culprit"|"motive"|"weapon"|"method"|"rate"|"time_bonus"|"question_bonus"|"bonus", number>;
 
   const savePng = async () => {
     if (!cardRef.current) return;
