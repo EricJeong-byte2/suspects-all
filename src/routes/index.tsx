@@ -123,7 +123,11 @@ function Main() {
         <Stat k="해금 사건" v={`${unlocked ? 2 : 1} / ${CASE_FILES.length}`} />
       </section>
 
-      <div role="group" aria-label="사건 선택" className="mt-8 flex gap-2">
+      <section className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-sidebar-border py-4">
+        <div><p className="font-type text-xs text-brass">사건 #0 · 연습 사건</p><h2 className="mt-1 font-type text-lg">닫힌 서재</h2></div>
+        <Button asChild variant="secondary"><Link to="/case/$caseId" params={{ caseId: "case0" }}>튜토리얼 시작</Link></Button>
+      </section>
+      <div role="group" aria-label="사건 선택" className="mt-6 flex gap-2">
         {CASE_FILES.map((item, i) => <Button key={item.id} variant={selected === item.id ? "secondary" : "outline"} onClick={() => setSelected(item.id)} className="h-auto min-w-0 flex-1 whitespace-normal font-type">{i + 1}. {item.title}{!canStartCase(item.id, states["case1"]?.best_grade) && <Lock className="h-4 w-4 shrink-0" />}</Button>)}
       </div>
       <div className="mt-5 grid gap-6 md:grid-cols-[1.4fr_1fr]">

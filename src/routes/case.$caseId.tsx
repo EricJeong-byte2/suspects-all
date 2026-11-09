@@ -17,11 +17,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { getCase, type CaseFile } from "@/data/cases";
+import { AnswerBlock } from "@/components/AnswerBlock";
+import { TutorialCase } from "@/components/TutorialCase";
+import { TUTORIAL } from "@/data/tutorial";
 import { canFlagAnswer, toggleExclusion } from "@/lib/answer-exclusions";
 
 export const Route = createFileRoute("/case/$caseId")({
   head: ({ params }) => {
-    const file = getCase(params.caseId);
+    const file = params.caseId === "case0" ? TUTORIAL : getCase(params.caseId);
     const title = `사건 「${file?.title ?? "미등록 사건"}」 — 누구든 범인이 될 수 있다`;
     const description = file?.summary ?? "사건 파일을 확인하세요.";
     return ({
@@ -36,10 +39,15 @@ export const Route = createFileRoute("/case/$caseId")({
   }); },
   component: () => (
     <RequireAuth>
-      <Game />
+      <CaseScreen />
     </RequireAuth>
   ),
 });
+
+function CaseScreen() {
+  const { caseId } = Route.useParams();
+  return caseId === "case0" ? <TutorialCase /> : <Game />;
+}
 
 const ROT: number[] = [-3, 2.5, -1.5, 3.5];
 const rot = (i: number) => ROT[i % 4] ?? 0;
@@ -482,35 +490,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
           <div key={q.id} className="mt-2">
             <p className="font-type text-sm">Q. {q.q}</p>
             {pending === q.id ? <p className="pl-4 font-type text-sm text-muted-foreground animate-pulse">{suspect.name}이(가) 대답하는 중…</p> : (
-            <div className="space-y-1 pl-4 animate-in fade-in">
-              {q.a.map((sn) => {
-                const f = st.flagged[sn.id];
-                return (
-                  <div key={sn.id} className="flex items-start gap-1">
-                  <Button
-                    variant="ghost"
-                    key={sn.id}
-                    disabled={busy || !canFlagAnswer(sn.id, excluded, st.flagged, locked)}
-                    onClick={() => setSel(sel === sn.id ? null : sn.id)}
-                    className={cn(
-                      "mb-1 mr-1 inline-block h-auto max-w-full whitespace-normal rounded-sm border px-2 py-1 text-left text-[15px] font-normal leading-6 transition disabled:opacity-100",
-                      !f && !locked ? "border-border hover:border-redpen hover:bg-postit/60 hover:text-ink" : "border-transparent",
-                      sel === sn.id && "border-redpen bg-postit",
-                      f && "text-muted-foreground",
-                      excluded.includes(sn.id) && "border-dashed text-muted-foreground",
-                    )}
-                  >
-                    <span className={cn(f === "hit" && "strike-red", f === "miss" && "line-through decoration-muted-foreground")}>{sn.text}</span>
-                    {f === "hit" && <span className="ml-1 font-sans text-base text-redpen">거짓!</span>}
-                    {f === "miss" && <span className="ml-1 font-hand text-lg text-muted-foreground">✗</span>}
-                  </Button>
-                  {!f && <Button variant="ghost" size="sm" className="h-auto shrink-0 whitespace-normal px-2 py-1 text-xs text-muted-foreground" aria-label={`${sn.id} ${excluded.includes(sn.id) ? "제외 해제" : "거짓 제외"}`} aria-pressed={excluded.includes(sn.id)} onClick={() => { onExclude(sn.id); if (sel === sn.id) setSel(null); }}>
-                    {excluded.includes(sn.id) ? "제외 해제" : "거짓 제외"}
-                  </Button>}
-                  </div>
-                );
-              })}
-            </div>
+            <AnswerBlock question={q} flagged={st.flagged} excluded={excluded} locked={locked} busy={busy} selected={sel} onSelect={setSel} onExclude={onExclude} />
             )}
           </div>
         ))}
