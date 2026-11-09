@@ -61,19 +61,20 @@ export function TutorialCase() {
       <aside className="min-w-0 space-y-5"><section className="paper p-4"><h2 className="font-type text-lg">용의자 조서</h2><p className={cn("mt-3 text-sm", flagged && "strike-red")}>{TUTORIAL.record}</p>{flagged && <p className="mt-2 text-sm text-redpen">21:12 관리인 카드로 서재에 재출입했다.</p>}</section><section className="lined p-4"><h2 className="font-type text-sm">수사수첩</h2><Textarea ref={reg("notes")} aria-label="수사수첩" placeholder="밝혀낸 단서를 메모해두세요." value={notes} onFocus={() => act("notes", () => {})} onChange={(e) => setNotes(e.target.value)} className="mt-3 min-h-44 border-0 bg-transparent text-ink" /></section></aside>
     </div>
     <Dialog open={report} onOpenChange={setReport}><DialogContent onInteractOutside={(e) => { if (guide) e.preventDefault(); }} className="bg-paper text-ink max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>연습 수사 보고서</DialogTitle><DialogDescription>사건 #0 · 점수 없는 연습 제출</DialogDescription></DialogHeader><Button variant={named ? "secondary" : "outline"} className="bg-paper text-ink" aria-pressed={named} onClick={() => setNamed(!named)}>오성훈 지목</Button><label className="text-sm">동기<Textarea className="mt-1" /></label><label className="text-sm">흉기<Input className="mt-1" /></label><label className="text-sm">수법·알리바이 모순<Textarea className="mt-1" /></label><section className="border-t border-border pt-3 text-sm"><h3>조서 · 수사수첩</h3><p className="mt-2">{flagged ? "21:12 서재 재출입 확인" : TUTORIAL.record}</p><p className="mt-2 whitespace-pre-wrap">{notes || "(작성한 메모 없음)"}</p></section><Button ref={reg("submit")} disabled={!named} onClick={() => act("submit", () => { setReport(false); setDone(true); })}>연습 보고서 제출</Button></DialogContent></Dialog>
-    {guide && <Coachmark target={refs.current[guide] ?? null} title={TUTORIAL_GUIDES[guide].title} description={TUTORIAL_GUIDES[guide].description} cta={pending ? "이해했어요 · 선택하기" : "연습 시작"} onNext={continueAction} onSkip={skip} />}
+    {guide && <Coachmark key={guide} getTarget={() => refs.current[guide] ?? null} title={TUTORIAL_GUIDES[guide].title} description={TUTORIAL_GUIDES[guide].description} cta={pending ? "이해했어요 · 선택하기" : "연습 시작"} onNext={continueAction} onSkip={skip} />}
   </DeskShell>;
 }
-function Coachmark({ target, title, description, cta, onNext, onSkip }: { target: HTMLElement | null; title: string; description: string; cta: string; onNext: () => void; onSkip: () => void }) {
+function Coachmark({ getTarget, title, description, cta, onNext, onSkip }: { getTarget: () => HTMLElement | null; title: string; description: string; cta: string; onNext: () => void; onSkip: () => void }) {
   const [rect, setRect] = useState<DOMRect | null>(null);
   useLayoutEffect(() => {
+    const target = getTarget();
     if (!target) return;
     target.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
     const update = () => setRect(target.getBoundingClientRect());
     update();
     window.addEventListener("resize", update); window.addEventListener("scroll", update, true);
     return () => { window.removeEventListener("resize", update); window.removeEventListener("scroll", update, true); };
-  }, [target]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!rect) return null;
   const pad = 6;
   const below = rect.bottom + 200 < window.innerHeight;
