@@ -118,13 +118,13 @@ function Coachmark({ getTarget, title, description, cta, onNext, onSkip }: { get
   const arrowLeft = Math.max(16, Math.min(rect.left + rect.width / 2 - left - 8, width - 24));
   return createPortal(<div className="pointer-events-none fixed inset-0 z-[60]" role="dialog" aria-label={title}>
     <div className="absolute rounded-md animate-pulse" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: "0 0 0 2px var(--color-redpen), 0 0 0 9999px color-mix(in oklch, var(--background) 62%, transparent)" }} />
-    <div className="pointer-events-auto absolute rounded-md bg-paper p-4 text-ink shadow-xl" style={{ width, left, ...(below ? { top: rect.bottom + pad + 14 } : { bottom: window.innerHeight - rect.top + pad + 14 }) }}>
+    <div className="absolute rounded-md bg-paper p-4 text-ink shadow-xl" style={{ width, left, ...(below ? { top: rect.bottom + pad + 14 } : { bottom: window.innerHeight - rect.top + pad + 14 }) }}>
       <span className={cn("absolute h-4 w-4 rotate-45 bg-paper", below ? "-top-2" : "-bottom-2")} style={{ left: arrowLeft }} />
       <p className="text-xs text-redpen">사건 #0 · 누르기 전에</p>
       <h2 className="mt-1 font-type text-lg">{title}</h2>
       <p className="mt-1 text-sm leading-6">{description}</p>
       <p className="mt-2 text-sm text-brass">→ {cta}</p>
-      <div className="mt-3 flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" className="bg-paper text-ink" onClick={onSkip}>튜토리얼 스킵</Button><Button size="sm" variant="secondary" onClick={onNext}>다음 설명</Button></div>
+      <div className="mt-3 flex flex-wrap justify-end gap-2"><Button size="sm" variant="outline" className="pointer-events-auto bg-paper text-ink" onClick={onSkip}>튜토리얼 스킵</Button><Button size="sm" variant="secondary" className="pointer-events-auto" onClick={onNext}>다음 설명</Button></div>
     </div>
   </div>, document.body);
 }
