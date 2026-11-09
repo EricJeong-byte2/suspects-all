@@ -492,19 +492,6 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
             {pending === q.id ? <p className="pl-4 font-type text-sm text-muted-foreground animate-pulse">{suspect.name}이(가) 대답하는 중…</p> : (
             <AnswerBlock question={q} flagged={st.flagged} excluded={excluded} locked={locked} busy={busy} selected={sel} onSelect={setSel} onExclude={onExclude} />
             )}
-                  >
-                    <span className={cn(f === "hit" && "strike-red", f === "miss" && "line-through decoration-muted-foreground")}>{sn.text}</span>
-                    {f === "hit" && <span className="ml-1 font-sans text-base text-redpen">거짓!</span>}
-                    {f === "miss" && <span className="ml-1 font-hand text-lg text-muted-foreground">✗</span>}
-                  </Button>
-                  {!f && <Button variant="ghost" size="sm" className="h-auto shrink-0 whitespace-normal px-2 py-1 text-xs text-muted-foreground" aria-label={`${sn.id} ${excluded.includes(sn.id) ? "제외 해제" : "거짓 제외"}`} aria-pressed={excluded.includes(sn.id)} onClick={() => { onExclude(sn.id); if (sel === sn.id) setSel(null); }}>
-                    {excluded.includes(sn.id) ? "제외 해제" : "거짓 제외"}
-                  </Button>}
-                  </div>
-                );
-              })}
-            </div>
-            )}
           </div>
         ))}
         <div ref={logEnd} />
