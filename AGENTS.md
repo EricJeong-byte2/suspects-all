@@ -40,3 +40,5 @@ use the editor.
 - Reversible answer exclusions are personal browser-local marks, separate from RPC lie flags. Why: revising a hypothesis must not change official scoring or discovered evidence.
 - All case-specific screens, question voices and result voices resolve the shared case catalog; private solutions remain RPC-only. Why: adding a case must not leak answers or render another case's records.
 - Case progression is checked in start_case and mirrored by the catalog's unlock helper. Why: hiding a locked button alone cannot enforce access.
+- Case #0 is a separate, unscored local training script, never a member of the scored case catalog or RPC progression. Why: practice must not reveal private solutions or alter real case records.
+- AnswerBlock groups public sentences into one response while retaining each statement ID for RPC flags and reversible exclusions. Why: presentation changes must preserve authoritative lie detection.
