@@ -20,3 +20,4 @@
 - [x] Add playable bar murder case with a single culprit and an ice weapon discarded onto a rainy road.
 - [x] Connect case selection, reports, voices and leaderboard; verify both cases and unlock rules.
 - [x] Remove excess space below suspect photos and hide the evidence board for later use.
+- [x] Show tutorial explanations before each press, with a non-blocking highlight and step order list.
