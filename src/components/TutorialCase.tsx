@@ -117,7 +117,7 @@ function Coachmark({ getTarget, title, description, cta, onNext, onSkip }: { get
   const left = Math.max(12, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 12));
   const arrowLeft = Math.max(16, Math.min(rect.left + rect.width / 2 - left - 8, width - 24));
   return createPortal(<div className="pointer-events-none fixed inset-0 z-[60]" role="dialog" aria-label={title}>
-    <div className="absolute rounded-md ring-2 ring-redpen animate-pulse [box-shadow:0_0_0_9999px_color-mix(in_oklch,var(--background)_62%,transparent)]" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
+    <div className="absolute rounded-md animate-pulse" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: "0 0 0 2px var(--color-redpen), 0 0 0 9999px color-mix(in oklch, var(--background) 62%, transparent)" }} />
     <div className="pointer-events-auto absolute rounded-md bg-paper p-4 text-ink shadow-xl" style={{ width, left, ...(below ? { top: rect.bottom + pad + 14 } : { bottom: window.innerHeight - rect.top + pad + 14 }) }}>
       <span className={cn("absolute h-4 w-4 rotate-45 bg-paper", below ? "-top-2" : "-bottom-2")} style={{ left: arrowLeft }} />
       <p className="text-xs text-redpen">사건 #0 · 누르기 전에</p>
