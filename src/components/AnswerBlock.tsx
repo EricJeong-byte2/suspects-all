@@ -1,33 +1,35 @@
-import { useState } from "react";
 import type { Question } from "@/data/case1";
 import { Button } from "@/components/ui/button";
-import { canFlagAnswer } from "@/lib/answer-exclusions";
 import { cn } from "@/lib/utils";
+
+/** One answer = one selectable unit. Selection/exclusion use the question id; the server picks the statement. */
+export function answerFlag(question: Question, flagged: Record<string, "hit" | "miss">): "hit" | "miss" | undefined {
+  const marks = question.a.map((s) => flagged[s.id]).filter(Boolean);
+  return marks.includes("hit") ? "hit" : marks[0];
+}
 
 export function AnswerBlock({ question, flagged, excluded, locked, busy, selected, onSelect, onExclude }: {
   question: Question; flagged: Record<string, "hit" | "miss">; excluded: string[];
   locked: boolean; busy: boolean; selected: string | null;
   onSelect: (id: string | null) => void; onExclude: (id: string) => void;
 }) {
-  const [focused, setFocused] = useState<string | null>(null);
-  const sentence = question.a.find((item) => item.id === focused);
+  const id = question.id;
+  const mark = answerFlag(question, flagged);
+  const isExcluded = excluded.includes(id);
+  const isSelected = selected === id;
+  const text = question.a.map((s) => s.text).join(" ");
   return <div className="mt-1 min-w-0">
-    <div className="rounded-sm border border-border px-3 py-2 text-[15px] leading-7" aria-label="답변">
-      {question.a.map((item, index) => <span key={item.id}>
-        {index > 0 && " "}
-        <Button variant="ghost" disabled={busy || locked || !!flagged[item.id]}
-          aria-pressed={selected === item.id} aria-label={item.text}
-          onClick={() => { setFocused(item.id); onSelect(canFlagAnswer(item.id, excluded, flagged, locked) && selected !== item.id ? item.id : null); }}
-          className={cn("inline h-auto whitespace-normal rounded-none px-0.5 py-0 text-left font-normal leading-7 text-ink hover:bg-postit hover:text-ink disabled:opacity-100", selected === item.id && "bg-postit outline outline-1 outline-redpen", excluded.includes(item.id) && "text-muted-foreground", flagged[item.id] === "hit" && "strike-red", flagged[item.id] === "miss" && "text-muted-foreground")}>
-          {item.text}
-        </Button>
-        {flagged[item.id] === "hit" && <span className="ml-1 text-redpen">거짓!</span>}
-        {flagged[item.id] === "miss" && <span className="ml-1 text-muted-foreground">✗</span>}
-      </span>)}
-    </div>
-    {sentence && !flagged[sentence.id] && <div className="mt-1 flex justify-end">
-      <Button variant="ghost" size="sm" disabled={busy} aria-label={`${sentence.id} ${excluded.includes(sentence.id) ? "제외 해제" : "거짓 제외"}`} aria-pressed={excluded.includes(sentence.id)} className="text-xs text-muted-foreground" onClick={() => { onExclude(sentence.id); onSelect(null); }}>
-        {excluded.includes(sentence.id) ? "제외 해제" : "거짓 제외"}
+    <Button variant="ghost" disabled={busy || locked || !!mark} aria-pressed={isSelected} aria-label={text}
+      onClick={() => onSelect(!isSelected && !isExcluded ? id : null)}
+      className={cn("block h-auto w-full whitespace-normal rounded-sm border border-border px-3 py-2 text-left text-[15px] font-normal leading-7 text-ink hover:border-redpen hover:bg-postit hover:text-ink disabled:opacity-100",
+        isSelected && "border-redpen bg-postit", isExcluded && "text-muted-foreground", mark === "miss" && "text-muted-foreground")}>
+      <span className={cn(mark === "hit" && "strike-red")}>{text}</span>
+      {mark === "hit" && <span className="ml-1 text-redpen">거짓!</span>}
+      {mark === "miss" && <span className="ml-1 text-muted-foreground">✗</span>}
+    </Button>
+    {!mark && <div className="mt-1 flex justify-end">
+      <Button variant="ghost" size="sm" disabled={busy || locked} aria-label={`${id} ${isExcluded ? "제외 해제" : "거짓 제외"}`} aria-pressed={isExcluded} className="text-xs text-muted-foreground" onClick={() => { onExclude(id); onSelect(null); }}>
+        {isExcluded ? "제외 해제" : "거짓 제외"}
       </Button>
     </div>}
   </div>;
