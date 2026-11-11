@@ -156,7 +156,7 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
               <div className="text-center font-type">
                 <h2 className="text-lg">사건의 진실</h2>
                 <p className="mt-1 text-xs text-muted-foreground">정답은 원하는 경우에만 확인할 수 있습니다.{!result.success && " 재도전 전에 보면 추리의 재미가 줄어들 수 있어요."}</p>
-                <Button variant="outline" className="mt-3 font-type" onClick={() => setReveal(true)}>정답 보기</Button>
+                <Button variant="secondary" className="mt-3 font-type" onClick={() => setReveal(true)}>정답 보기</Button>
               </div>
             ) : (<>
             <h2 className="font-type text-lg">사건의 진실 · 보고서 대조</h2>
