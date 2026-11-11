@@ -1,7 +1,7 @@
 # Tasks
-- [ ] Remove the tutorial difficulty label.
-- [ ] Unlock every case without prior grades and verify direct starts.
-- [ ] Show difficulty beside each case number in the left list.
+- [x] Remove the tutorial difficulty label.
+- [x] Unlock every case without prior grades and verify direct starts.
+- [x] Show difficulty beside each case number in the left list.
 - [x] Combine each interrogation answer into one displayed response while preserving lie detection.
 - [x] Add case #0 practice with pre-selection button overlays and freely skippable guidance; verify mobile and desktop.
 - [x] Polish both cases' interrogation dialogue without changing evidence or lie meanings; verify displayed answers.
