@@ -4,8 +4,9 @@ import { toast } from "sonner";
 import { Lock, LogOut, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { api, errMsg, DIFF_LABEL, type CaseState } from "@/lib/game";
-import { CASE_FILES, canStartCase } from "@/data/cases";
+import { api, errMsg, type CaseState } from "@/lib/game";
+import { CASE_DIFFICULTY, CASE_FILES, QUESTIONS_PER_SUSPECT, canStartCase, previousCaseId } from "@/data/cases";
+import { TUTORIAL } from "@/data/tutorial";
 import { SoundToggle } from "@/components/SoundToggle";
 import { DeskShell, Polaroid, RequireAuth } from "@/components/noir";
 import { Button } from "@/components/ui/button";
@@ -72,22 +73,25 @@ function Main() {
   const nav = useNavigate();
   const [states, setStates] = useState<Record<string, CaseState | null>>({});
   const [selected, setSelected] = useState("case1");
-  const state = states[selected];
-  const file = CASE_FILES.find((item) => item.id === selected) ?? CASE_FILES[0];
-  const unlocked = canStartCase("case2", states["case1"]?.best_grade);
-  const [diff, setDiff] = useState<"easy" | "normal" | "hard">("normal");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     Promise.all(CASE_FILES.map(async (item) => [item.id, await api.state(item.id)] as const)).then((entries) => setStates(Object.fromEntries(entries))).catch(() => toast.error("사건 기록을 불러오지 못했습니다."));
   }, []);
 
+  const prevGrade = (id: string) => { const prev = previousCaseId(id); return prev ? states[prev]?.best_grade : null; };
+  const isOpen = (id: string) => canStartCase(id, prevGrade(id));
+  const index = CASE_FILES.findIndex((item) => item.id === selected);
+  const file = index >= 0 ? CASE_FILES[index] : null;
+  const state = file ? states[file.id] : null;
+
   const start = async () => {
+    if (!file) return;
     if (state?.status === "in_progress" && !confirm("진행 중인 수사를 버리고 새로 시작할까요?")) return;
     setBusy(true);
     try {
-      await api.start(selected, diff);
-      nav({ to: "/case/$caseId", params: { caseId: selected } });
+      await api.start(file.id);
+      nav({ to: "/case/$caseId", params: { caseId: file.id } });
     } catch (e) {
       toast.error(errMsg(e));
       setBusy(false);
@@ -95,10 +99,11 @@ function Main() {
   };
 
   const solved = Object.values(states).filter((item) => item?.best_score != null).length;
-  if (!file) return null;
+  const unlockedCount = CASE_FILES.filter((item) => isOpen(item.id)).length;
+  const pick = (id: string) => ({ onMouseEnter: () => setSelected(id), onFocus: () => setSelected(id), onClick: () => setSelected(id) });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-type text-xs tracking-[0.3em] text-brass">수사본부 · HOMICIDE DIVISION</p>
@@ -115,78 +120,88 @@ function Main() {
         </div>
       </header>
 
-      <section className="paper mt-6 grid grid-cols-2 gap-4 p-5 font-type md:grid-cols-5 md:-rotate-[0.5deg]">
+      <section className="paper mt-6 grid grid-cols-3 gap-4 p-5 font-type">
         <Stat k="형사" v={`${profile?.name} #${profile?.tag}`} />
         <Stat k="해결한 사건" v={`${solved} / ${CASE_FILES.length}`} />
-        <Stat k="최고 점수" v={state?.best_score != null ? Number(state.best_score).toFixed(1) : "—"} />
-        <Stat k="최고 등급" v={state?.best_grade ?? "—"} />
-        <Stat k="해금 사건" v={`${unlocked ? 2 : 1} / ${CASE_FILES.length}`} />
+        <Stat k="해금 사건" v={`${unlockedCount} / ${CASE_FILES.length}`} />
       </section>
 
-      <section className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-sidebar-border py-4">
-        <div><p className="font-type text-xs text-brass">사건 #0 · 연습 사건</p><h2 className="mt-1 font-type text-lg">닫힌 서재</h2></div>
-        <Button asChild variant="secondary"><Link to="/case/$caseId" params={{ caseId: "case0" }}>튜토리얼 시작</Link></Button>
-      </section>
-      <div role="group" aria-label="사건 선택" className="mt-6 flex gap-2">
-        {CASE_FILES.map((item, i) => <Button key={item.id} variant={selected === item.id ? "secondary" : "outline"} onClick={() => setSelected(item.id)} className="h-auto min-w-0 flex-1 whitespace-normal font-type">{i + 1}. {item.title}{!canStartCase(item.id, states["case1"]?.best_grade) && <Lock className="h-4 w-4 shrink-0" />}</Button>)}
-      </div>
-      <div className="mt-5 grid gap-6 md:grid-cols-[1.4fr_1fr]">
-        <article className="paper clip rotate-[0.6deg] p-6">
-          <p className="font-type text-xs text-muted-foreground">{file.subtitle}</p>
-          <h2 className="mt-1 font-type text-2xl">사건 #{selected === "case1" ? 1 : 2} 「{file.title}」</h2>
-          <p className="mt-3 text-sm leading-relaxed">{file.summary}</p>
-          <p className="mt-3 font-sans text-lg text-redpen">네 사람은 비밀을 숨기고 있다. 살인을 저지른 사람은 단 한 명.</p>
-
-          {state?.status === "in_progress" && (
-            <Button className="mt-4 w-full font-type" variant="secondary" onClick={() => nav({ to: "/case/$caseId", params: { caseId: selected } })}>
-              이어서 수사하기 · {DIFF_LABEL[state.difficulty]} · 검거확률 {Number(state.rate)}%
-            </Button>
-          )}
-          {state && state.status !== "in_progress" && state.result && (
-            <Button className="mt-4 w-full font-type" variant="outline" onClick={() => nav({ to: "/case/$caseId", params: { caseId: selected } })}>
-              지난 결과 보기 ({state.result.grade === "F" ? "영장 기각" : `${state.result.grade}등급`})
-            </Button>
-          )}
-
-          <div className="mt-5 flex gap-2">
-            {(["easy", "normal", "hard"] as const).map((d) => (
-              <button
-                key={d}
-                onClick={() => setDiff(d)}
-                className={cn("flex-1 border-2 px-2 py-2 font-type text-sm", diff === d ? "border-redpen text-redpen" : "border-border text-muted-foreground")}
-              >
-                {DIFF_LABEL[d]}
-                <span className="block text-[10px]">{d === "easy" ? "질문 10 · 40%" : d === "normal" ? "질문 8 · 30%" : "질문 6 · 20%"}</span>
+      <div className="mt-6 grid gap-6 md:grid-cols-[300px_1fr]">
+        <nav aria-label="사건 목록" className="flex flex-col gap-2">
+          <button type="button" {...pick("case0")} className={cn("border-l-4 bg-sidebar/60 px-4 py-3 text-left font-type transition-colors", selected === "case0" ? "border-redpen bg-sidebar-accent" : "border-transparent hover:bg-sidebar-accent")}>
+            <span className="block text-xs text-brass">사건 #0 · 연습</span>
+            <span className="block text-base">{TUTORIAL.title}</span>
+          </button>
+          {CASE_FILES.map((item, i) => {
+            const open = isOpen(item.id);
+            const best = states[item.id]?.best_grade;
+            return (
+              <button key={item.id} type="button" {...pick(item.id)} className={cn("border-l-4 bg-sidebar/60 px-4 py-3 text-left font-type transition-colors", selected === item.id ? "border-redpen bg-sidebar-accent" : "border-transparent hover:bg-sidebar-accent", !open && "opacity-60")}>
+                <span className="flex items-center justify-between text-xs text-brass">
+                  <span>사건 #{i + 1}</span>
+                  <span className="flex items-center gap-1">{best && <span className="text-redpen">{best}</span>}{!open && <Lock className="h-3.5 w-3.5" aria-label="봉인됨" />}</span>
+                </span>
+                <span className="block text-base">{item.title}</span>
               </button>
-            ))}
-          </div>
-          <Button className="mt-3 w-full font-type" disabled={busy || !canStartCase(selected, states["case1"]?.best_grade)} onClick={start}>
-            {state ? "새 수사 시작 (재도전)" : "수사 개시"}
-          </Button>
-        </article>
+            );
+          })}
+        </nav>
 
-        <div className="space-y-6">
-          <section className="paper -rotate-1 p-5">
-            <h3 className="font-type text-lg">사건 용의자</h3>
-            <p className="mt-1 text-xs text-muted-foreground">모두 의심스럽지만, 진범은 단 한 명입니다.</p>
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              {file.suspects.map((s, i) => {
-                return (
-                  <Polaroid
-                    key={s.id}
-                    src={s.img}
-                    name={s.name}
-                    rotate={[-3, 2, -2, 3][i] ?? 0}
-                    imgClassName="grayscale brightness-[0.6]"
-                  >
-                  </Polaroid>
-                );
-              })}
+        {selected === "case0" ? (
+          <article className="paper clip p-6">
+            <p className="font-type text-xs text-muted-foreground">사건 #0 · 연습 사건 · 점수 기록 없음</p>
+            <h2 className="mt-1 font-type text-2xl">「{TUTORIAL.title}」</h2>
+            <p className="mt-3 text-sm leading-relaxed">{TUTORIAL.summary}</p>
+            <p className="mt-3 text-sm text-muted-foreground">질문하기, 거짓말 지목, 메모, 보고서 제출까지 한 번에 연습합니다.</p>
+            <Button asChild className="mt-5 w-full font-type"><Link to="/case/$caseId" params={{ caseId: "case0" }}>튜토리얼 시작</Link></Button>
+          </article>
+        ) : file && (
+          <article className="paper clip p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-type text-xs text-muted-foreground">
+              <span>{file.subtitle}</span>
+              <span className="border border-border px-2 py-0.5">난이도 · {CASE_DIFFICULTY[file.id] ?? "미정"}</span>
             </div>
-          </section>
-          {selected === "case2" && !unlocked && <section className="flex items-center gap-3 border-t border-sidebar-border p-5"><Lock className="h-6 w-6 text-brass" /><div className="font-type text-sm"><p>사건 #2 — 봉인됨</p><p className="text-xs text-brass">해금 조건: 사건 #1에서 B등급 이상</p></div></section>}
+            <h2 className="mt-1 font-type text-2xl">사건 #{index + 1} 「{file.title}」</h2>
+            <dl className="mt-3 grid gap-1 font-type text-sm sm:grid-cols-[80px_1fr]">
+              <dt className="text-muted-foreground">피해자</dt><dd>{file.victim.name} ({file.victim.age}) · {file.victim.title}</dd>
+              <dt className="text-muted-foreground">장소</dt><dd>{file.place}</dd>
+              <dt className="text-muted-foreground">시각</dt><dd>{file.time}</dd>
+            </dl>
+            <p className="mt-3 text-sm leading-relaxed">{file.summary}</p>
+            <p className="mt-3 font-sans text-base text-redpen">네 사람은 비밀을 숨기고 있다. 살인을 저지른 사람은 단 한 명.</p>
 
-        </div>
+            <div className="mt-4 grid grid-cols-4 gap-2">
+              {file.suspects.map((s) => <Polaroid key={s.id} src={s.img} name={s.name} imgClassName="grayscale brightness-[0.6]" />)}
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-2 font-type text-sm">
+              <Stat k="최고 점수" v={state?.best_score != null ? Number(state.best_score).toFixed(1) : "—"} />
+              <Stat k="최고 등급" v={state?.best_grade ?? "—"} />
+              <Stat k="질문 수" v={`용의자당 ${QUESTIONS_PER_SUSPECT}회`} />
+            </div>
+
+            {isOpen(file.id) ? (
+              <>
+                {state?.status === "in_progress" && (
+                  <Button className="mt-4 w-full font-type" variant="secondary" onClick={() => nav({ to: "/case/$caseId", params: { caseId: file.id } })}>
+                    이어서 수사하기 · 검거확률 {Number(state.rate)}%
+                  </Button>
+                )}
+                {state && state.status !== "in_progress" && state.result && (
+                  <Button className="mt-4 w-full font-type" variant="outline" onClick={() => nav({ to: "/case/$caseId", params: { caseId: file.id } })}>
+                    지난 결과 보기 ({state.result.grade === "F" ? "영장 기각" : `${state.result.grade}등급`})
+                  </Button>
+                )}
+                <Button className="mt-3 w-full font-type" disabled={busy} onClick={start}>{state ? "새 수사 시작 (재도전)" : "수사 개시"}</Button>
+              </>
+            ) : (
+              <div className="mt-4 flex items-center gap-3 border-t border-border pt-4 font-type text-sm">
+                <Lock className="h-6 w-6 text-redpen" />
+                <div><p>사건 #{index + 1} — 봉인됨</p><p className="text-xs text-muted-foreground">해금 조건: 사건 #{index}에서 B등급 이상</p></div>
+              </div>
+            )}
+          </article>
+        )}
       </div>
     </div>
   );

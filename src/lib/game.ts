@@ -46,7 +46,7 @@ export type CaseState = {
 };
 
 const ERR: Record<string, string> = {
-  case_locked: "사건 #1에서 B등급 이상을 달성해야 열립니다.",
+  case_locked: "이전 사건에서 B등급 이상을 달성해야 열립니다.",
   time_up: "수사 시간이 종료되어 심문할 수 없습니다.",
   already_asked: "이미 사용한 질문입니다.",
   no_questions_left: "이 용의자에게 남은 질문이 없습니다.",
@@ -73,7 +73,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 
 export const api = {
   claimName: (name: string) => rpc<{ name: string; tag: number }>("claim_detective_name", { p_name: name }),
-  start: (c: string, d: string) => rpc<CaseState>("start_case", { p_case: c, p_difficulty: d }),
+  start: (c: string) => rpc<CaseState>("start_case", { p_case: c, p_difficulty: "normal" }),
   state: (c: string) => rpc<CaseState | null>("get_case_state", { p_case: c }),
   save: (c: string, notes: string | null, time: number | null) =>
     rpc<CaseState>("save_progress", { p_case: c, p_notes: notes, p_time_left: time }),
@@ -94,4 +94,3 @@ export const fmtTime = (sec: number) => {
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 };
 
-export const DIFF_LABEL = { easy: "쉬움", normal: "보통", hard: "어려움" } as const;

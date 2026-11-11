@@ -42,3 +42,4 @@ use the editor.
 - Case progression is checked in start_case and mirrored by the catalog's unlock helper. Why: hiding a locked button alone cannot enforce access.
 - Case #0 is a separate, unscored local training script, never a member of the scored case catalog or RPC progression. Why: practice must not reveal private solutions or alter real case records.
 - AnswerBlock makes each answer one selectable unit keyed by question id; flag_answer resolves the lie statement server-side. Why: the browser never learns which sentence is the lie.
+- Case unlocks chain by catalog order (caseN needs B+ on caseN-1) in start_case and canStartCase; difficulty modes are gone and start_case ignores p_difficulty. Why: one rule scales to new cases.
