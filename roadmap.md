@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Remove the tutorial difficulty label.
 - [ ] Unlock every case without prior grades and verify direct starts.
 - [ ] Show difficulty beside each case number in the left list.
 - [x] Combine each interrogation answer into one displayed response while preserving lie detection.

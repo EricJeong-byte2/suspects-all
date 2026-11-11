@@ -128,7 +128,7 @@ function Main() {
       <div className="mt-6 grid gap-6 md:grid-cols-[300px_1fr]">
         <nav aria-label="사건 목록" className="flex flex-col gap-2">
           <button type="button" {...pick("case0")} className={cn("border-l-4 bg-sidebar/60 px-4 py-3 text-left font-type transition-colors", selected === "case0" ? "border-redpen bg-sidebar-accent" : "border-transparent hover:bg-sidebar-accent")}>
-            <span className="block text-xs text-brass">사건 #0 · 난이도 미정 · 연습</span>
+            <span className="block text-xs text-brass">사건 #0 · 연습</span>
             <span className="block text-base">{TUTORIAL.title}</span>
           </button>
           {CASE_FILES.map((item, i) => {
