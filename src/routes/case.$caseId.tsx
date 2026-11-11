@@ -5,7 +5,7 @@ import { FileText, NotebookPen, Send, Users, Lock, Clock, Target } from "lucide-
 import { isSoundOn, playClick, playVoice } from "@/lib/sound";
 import { SoundToggle } from "@/components/SoundToggle";
 import { LEVEL_LABEL, type Suspect } from "@/data/case1";
-import { api, errMsg, fmtTime, DIFF_LABEL, type CaseState, type Clue } from "@/lib/game";
+import { api, errMsg, fmtTime, type CaseState, type Clue } from "@/lib/game";
 import { useAuth } from "@/lib/auth";
 import { DeskShell, Polaroid, RequireAuth } from "@/components/noir";
 import { ResultView } from "@/components/ResultView";
@@ -82,7 +82,6 @@ function Game() {
   const [timeUpOpen, setTimeUpOpen] = useState(false);
   const [report, setReport] = useState<Report>({ suspect: "", motive: "", weapon: "", method: "" });
   const [submitting, setSubmitting] = useState(false);
-  const [diff, setDiff] = useState<"easy" | "normal" | "hard">("normal");
   const submittedRef = useRef(false);
   const remRef = useRef(remaining);
   remRef.current = remaining;
@@ -100,7 +99,6 @@ function Game() {
       if (s) {
         setRemaining(s.remaining);
         setNotes(s.notes);
-        setDiff(s.difficulty);
         if (s.status === "in_progress" && s.remaining <= 0) {
           setReportOpen(true);
         }
@@ -196,7 +194,7 @@ function Game() {
 
   const retry = async () => {
     try {
-      const s = await api.start(caseId, diff);
+      const s = await api.start(caseId);
       submittedRef.current = false;
       timeUpShown.current = false;
       setSt(s);
@@ -230,10 +228,7 @@ function Game() {
       <DeskShell>
         <div className="mx-auto max-w-5xl px-4 pt-6">
           <div className="flex items-center gap-2 font-type text-sm">
-            <span>재도전 난이도</span><div className="ml-auto"><SoundToggle /></div>
-            {(["easy", "normal", "hard"] as const).map((d) => (
-              <button key={d} onClick={() => setDiff(d)} className={cn("border px-2 py-0.5", diff === d ? "border-brass text-brass" : "border-sidebar-border text-muted")}>{DIFF_LABEL[d]}</button>
-            ))}
+            <div className="ml-auto"><SoundToggle /></div>
           </div>
         </div>
         <ResultView file={file} result={st.result} onRetry={retry} />
@@ -258,7 +253,7 @@ function Game() {
             <Target className="h-4 w-4 text-brass" />
             <span className="font-mono text-lg">{Number(st.rate)}%</span>
           </div>
-          <span className="hidden text-xs text-muted md:inline">질문 {totalLeft} · {DIFF_LABEL[st.difficulty]}</span>
+          <span className="hidden text-xs text-muted md:inline">남은 질문 {totalLeft}</span>
           <span className={cn("text-xs", saveStatus === "error" ? "text-redpen" : "text-muted")}>
             {saveStatus === "saving" ? "저장 중…" : saveStatus === "saved" ? "저장됨" : (
               <button onClick={save} className="underline">저장 실패 · 재시도</button>

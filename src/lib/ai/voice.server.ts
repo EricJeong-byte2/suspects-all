@@ -11,6 +11,18 @@ const VOICES: Record<string, { voice: string; tone: string }> = {
   h: { voice: "Kore", tone: "32세 여성 재즈 보컬이 또렷하고 차분하게" },
   d: { voice: "Fenrir", tone: "44세 남성 유통업자가 거칠고 단호하게" },
   w: { voice: "Puck", tone: "27세 남성 납품 기사가 긴장한 빠른 말투로" },
+  a: { voice: "Kore", tone: "34세 여성 큐레이터가 차갑고 또박또박하게" },
+  o: { voice: "Fenrir", tone: "52세 남성 관리인이 투박하고 낮게" },
+  c: { voice: "Charon", tone: "48세 남성 공동대표가 여유로운 척 침착하게" },
+  n: { voice: "Leda", tone: "28세 여성이 감정이 북받친 떨리는 목소리로" },
+  g: { voice: "Algenib", tone: "68세 노인이 쉰 목소리로 느릿하게" },
+  z: { voice: "Charon", tone: "44세 남성 영사기사가 무뚝뚝하고 절제된 말투로" },
+  y: { voice: "Kore", tone: "29세 여성 감독이 빠르고 날카롭게" },
+  k: { voice: "Fenrir", tone: "51세 남성 현장소장이 거칠고 위압적으로" },
+  s: { voice: "Puck", tone: "42세 남성이 신경질적이고 빠르게" },
+  u: { voice: "Leda", tone: "39세 여성이 조용하고 차갑게" },
+  t: { voice: "Algenib", tone: "55세 남성 비서실장이 정중하고 건조하게" },
+  x: { voice: "Charon", tone: "52세 남성 의사가 부드럽고 온화하지만 서늘하게" },
 };
 
 export async function handleVoice(request: Request) {
