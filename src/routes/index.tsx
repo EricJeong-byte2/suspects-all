@@ -5,7 +5,7 @@ import { Lock, LogOut, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { api, errMsg, type CaseState } from "@/lib/game";
-import { CASE_DIFFICULTY, CASE_FILES, QUESTIONS_PER_SUSPECT, canStartCase, previousCaseId } from "@/data/cases";
+import { CASE_DIFFICULTY, CASE_FILES, QUESTIONS_PER_SUSPECT, canStartCase } from "@/data/cases";
 import { TUTORIAL } from "@/data/tutorial";
 import { SoundToggle } from "@/components/SoundToggle";
 import { DeskShell, Polaroid, RequireAuth } from "@/components/noir";
@@ -79,8 +79,7 @@ function Main() {
     Promise.all(CASE_FILES.map(async (item) => [item.id, await api.state(item.id)] as const)).then((entries) => setStates(Object.fromEntries(entries))).catch(() => toast.error("사건 기록을 불러오지 못했습니다."));
   }, []);
 
-  const prevGrade = (id: string) => { const prev = previousCaseId(id); return prev ? states[prev]?.best_grade : null; };
-  const isOpen = (id: string) => canStartCase(id, prevGrade(id));
+  const isOpen = (id: string) => canStartCase(id);
   const index = CASE_FILES.findIndex((item) => item.id === selected);
   const file = index >= 0 ? CASE_FILES[index] : null;
   const state = file ? states[file.id] : null;
@@ -138,7 +137,7 @@ function Main() {
             return (
               <button key={item.id} type="button" {...pick(item.id)} className={cn("border-l-4 bg-sidebar/60 px-4 py-3 text-left font-type transition-colors", selected === item.id ? "border-redpen bg-sidebar-accent" : "border-transparent hover:bg-sidebar-accent", !open && "opacity-60")}>
                 <span className="flex items-center justify-between text-xs text-brass">
-                  <span>사건 #{i + 1}</span>
+                  <span>사건 #{i + 1} · 난이도 {CASE_DIFFICULTY[item.id] ?? "미정"}</span>
                   <span className="flex items-center gap-1">{best && <span className="text-redpen">{best}</span>}{!open && <Lock className="h-3.5 w-3.5" aria-label="봉인됨" />}</span>
                 </span>
                 <span className="block text-base">{item.title}</span>

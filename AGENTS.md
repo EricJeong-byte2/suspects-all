@@ -39,7 +39,7 @@ use the editor.
 - Fixed culprit identity is private in case_answers and enforced by submit_report, including wrong-culprit rejection. Why: client selection must not define the case truth.
 - Reversible answer exclusions are personal browser-local marks, separate from RPC lie flags. Why: revising a hypothesis must not change official scoring or discovered evidence.
 - All case-specific screens, question voices and result voices resolve the shared case catalog; private solutions remain RPC-only. Why: adding a case must not leak answers or render another case's records.
-- Case progression is checked in start_case and mirrored by the catalog's unlock helper. Why: hiding a locked button alone cannot enforce access.
+- Case availability is checked in start_case and mirrored by the catalog helper; every configured case is available without prior grades. Why: direct starts must match the case list.
 - Case #0 is a separate, unscored local training script, never a member of the scored case catalog or RPC progression. Why: practice must not reveal private solutions or alter real case records.
 - AnswerBlock makes each answer one selectable unit keyed by question id; flag_answer resolves the lie statement server-side. Why: the browser never learns which sentence is the lie.
-- Case unlocks chain by catalog order (caseN needs B+ on caseN-1) in start_case and canStartCase; difficulty modes are gone and start_case ignores p_difficulty. Why: one rule scales to new cases.
+- Difficulty modes are gone and start_case ignores p_difficulty. Why: all cases use the same fixed question budget.

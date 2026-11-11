@@ -14,9 +14,5 @@ export const previousCaseId = (id: string) => {
   const i = CASE_FILES.findIndex((item) => item.id === id);
   return i > 0 ? (CASE_FILES[i - 1]?.id ?? null) : null;
 };
-// Mirrors start_case: the first case is always open, every later case needs B or better on the previous one.
-export const canStartCase = (id: string, previousGrade?: string | null) => {
-  const i = CASE_FILES.findIndex((item) => item.id === id);
-  if (i < 0) return false;
-  return i === 0 || ["S", "A", "B"].includes(previousGrade ?? "");
-};
+// Mirrors start_case: all configured cases are available without prior grades.
+export const canStartCase = (id: string) => CASE_FILES.some((item) => item.id === id);
