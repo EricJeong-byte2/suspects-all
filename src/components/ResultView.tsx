@@ -38,6 +38,7 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
   const { profile } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
+  const [reveal, setReveal] = useState(false);
   const suspect = file.suspects.find((s) => s.id === result.suspect_id) ?? file.suspects[0];
   const fx = STATE_FX[result.state];
   const sc = result.scores as Record<"culprit"|"motive"|"weapon"|"method"|"rate"|"time_bonus"|"question_bonus"|"bonus", number>;
@@ -111,6 +112,15 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
         </div>
 
         <div className="space-y-6">
+          {!result.success && (
+            <div className="paper border-2 border-redpen p-6 font-type">
+              <p className="text-xs text-redpen">수사 종결 보류</p>
+              <h2 className="mt-1 text-2xl">증거 불충분 — 미제 사건</h2>
+              <p className="mt-2 text-sm text-muted-foreground">진실은 아직 밝혀지지 않았습니다. 놓친 거짓말과 단서를 다시 파헤쳐 보세요.</p>
+              <Button onClick={onRetry} size="lg" className="mt-4 w-full font-type">지금 재수사하기</Button>
+            </div>
+          )}
+
           <div className="paper clip p-6">
             <p className="font-type text-xs text-muted-foreground">{result.success ? "체포 영장 발부" : "체포 영장 기각"}</p>
             <h1 className="font-type text-3xl">
@@ -142,6 +152,13 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
           </div>
 
           <div className="paper p-6">
+            {!reveal ? (
+              <div className="text-center font-type">
+                <h2 className="text-lg">사건의 진실</h2>
+                <p className="mt-1 text-xs text-muted-foreground">정답은 원하는 경우에만 확인할 수 있습니다.{!result.success && " 재도전 전에 보면 추리의 재미가 줄어들 수 있어요."}</p>
+                <Button variant="outline" className="mt-3 font-type" onClick={() => setReveal(true)}>정답 보기</Button>
+              </div>
+            ) : (<>
             <h2 className="font-type text-lg">사건의 진실 · 보고서 대조</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <Truth k="동기" v={result.truth.motive} mine={result.answers.motive} />
@@ -152,10 +169,11 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
             <ul className="mt-1 list-disc pl-5 text-xs">
               {result.clues.map((c) => <li key={c.statement_id}>{file.suspects.find((s) => s.id === c.suspect_id)?.name}: {c.truth}</li>)}
             </ul>
+                      </>)}
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button onClick={onRetry} className="font-type">다시 수사하기</Button>
+            <Button onClick={onRetry} className="font-type">{result.success ? "다시 수사하기" : "재도전"}</Button>
             <Button asChild variant="secondary" className="font-type"><Link to="/leaderboard">명예의 전당</Link></Button>
             <Button asChild variant="outline" className="font-type"><Link to="/">수사본부</Link></Button>
           </div>
