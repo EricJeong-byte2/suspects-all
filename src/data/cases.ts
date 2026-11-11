@@ -12,7 +12,7 @@ export const CASE_DIFFICULTY: Record<string, string | null> = { case1: null, cas
 export const getCase = (id: string) => CASE_FILES.find((item) => item.id === id);
 export const previousCaseId = (id: string) => {
   const i = CASE_FILES.findIndex((item) => item.id === id);
-  return i > 0 ? CASE_FILES[i - 1].id : null;
+  return i > 0 ? (CASE_FILES[i - 1]?.id ?? null) : null;
 };
 // Mirrors start_case: the first case is always open, every later case needs B or better on the previous one.
 export const canStartCase = (id: string, previousGrade?: string | null) => {
