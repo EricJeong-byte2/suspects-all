@@ -313,6 +313,10 @@ export type Database = {
         Returns: Json
       }
       claim_detective_name: { Args: { p_name: string }; Returns: Json }
+      flag_answer: {
+        Args: { p_case: string; p_question: string }
+        Returns: Json
+      }
       flag_statement: {
         Args: { p_case: string; p_statement: string }
         Returns: Json

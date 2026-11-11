@@ -79,7 +79,7 @@ export const api = {
     rpc<CaseState>("save_progress", { p_case: c, p_notes: notes, p_time_left: time }),
   ask: (c: string, q: string) => rpc<CaseState>("ask_question", { p_case: c, p_question: q }),
   flag: (c: string, sid: string) =>
-    rpc<{ hit: boolean; delta: number; clue: Clue | null; state: CaseState }>("flag_statement", { p_case: c, p_statement: sid }),
+    rpc<{ hit: boolean; delta: number; clue: Clue | null; state: CaseState }>("flag_answer", { p_case: c, p_question: sid }),
   submit: (c: string, s: string, motive: string, weapon: string, method: string) =>
     rpc<GameResult>("submit_report", { p_case: c, p_suspect: s, p_motive: motive, p_weapon: weapon, p_method: method }),
   leaderboard: (c: string) =>

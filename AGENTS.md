@@ -41,4 +41,4 @@ use the editor.
 - All case-specific screens, question voices and result voices resolve the shared case catalog; private solutions remain RPC-only. Why: adding a case must not leak answers or render another case's records.
 - Case progression is checked in start_case and mirrored by the catalog's unlock helper. Why: hiding a locked button alone cannot enforce access.
 - Case #0 is a separate, unscored local training script, never a member of the scored case catalog or RPC progression. Why: practice must not reveal private solutions or alter real case records.
-- AnswerBlock groups public sentences into one response while retaining each statement ID for RPC flags and reversible exclusions. Why: presentation changes must preserve authoritative lie detection.
+- AnswerBlock makes each answer one selectable unit keyed by question id; flag_answer resolves the lie statement server-side. Why: the browser never learns which sentence is the lie.
