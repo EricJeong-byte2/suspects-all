@@ -71,6 +71,13 @@
       "when": 1794401084469,
       "tag": "0009_fixed_questions_and_cases_3_5",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794401943788,
+      "tag": "0010_unlock_all_cases",
+      "breakpoints": true
     }
   ]
 }
