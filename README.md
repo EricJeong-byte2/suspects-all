@@ -1,14 +1,77 @@
-# Welcome to your Lovable project
+# suspects.all
+
+한국형 추리 수사 게임 웹앱 "누구든 범인이 될 수 있다" MVP를 첨부된 PRD 문서와 확정 명세에 맞춰 구현해주세요.
+
+[핵심 콘셉트: 4인 멀티 엔딩 & 다크 느와르 책상 뷰]
+- 현장의 4명 모두 살해 동기, 흉기 후보, 결정적 거짓말을 품고 있으며 플레이어가 누구의 모순을 파헤쳐 증명하느냐에 따라 4가지 고유 자백 엔딩으로 종결되는 멀티 루트 추리 게임.
+- 비주얼: 스탠드 불빛이 비치는 어두운 원목(월넛 브라운) 책상 뷰, 주변부 비네팅, 종이 서류와 클립, -4°~4° 회전된 폴라로이드 사진, 타자기 폰트, 한글 손글씨(Nanum Pen Script 계열) 메모 및 취소선/빨간펜 연출.
+- 모바일 대응: 상단 고정 상태바 + 하단 탭 + 하단 플로팅 '보고서 작성' 버튼 클릭 시 풀스크린 보고서 모달 오픈.
+- 결과 카드 PNG 저장 기능(html2canvas) 지원.
+
+[초기 사건: '마지막 야근' (공통 사건) 및 점진적 단서 개방]
+- 14층 임원실에서 강태석 상무 피살. 초기 검시 소견은 두부 손상, 경부 압박, 찰과상이 혼재된 모호한 상태로 시작해 4가지 범행 방식을 사전에 노출하지 않음.
+- 질문 횟수와 거짓말 지목에 따라 3단계로 단서 개방:
+  * Level 1 (알리바이 모순): 자리비움, 동선 불일치 적발
+  * Level 2 (은폐된 동기): 상무와의 갈등, 인사명령서, 횡령 메일, 가스라이팅 녹취, 소스코드 탈취 등 적발
+  * Level 3 (결정적 물증): 크리스털 상패, 코르크스크루(와인 오프너), 대형 커터칼 본체, 절단된 랜선 케이블 확보.
+- 심문 중 진술 문장을 클릭해 거짓말 지목 시: 조서의 거짓 알리바이에 검선 취소선 + 빨간 손글씨로 단서 갱신, 검거확률 변동.
+
+[체포 후 용의자 표정 연출 트리거]
+- 결과 화면에서 지목된 용의자의 일러스트/폴라로이드와 텍스트 연출이 3단계로 분기:
+  1) 상태 A (완전 검거: 영장 발부 & S 또는 A 등급): 고개 떨굼/눈물/냉소적 실망 표정 + [체포 완료 (ARRESTED)] 붉은 스탬프 + 참회/자백 대사.
+  2) 상태 B (간신히 검거: 영장 발부 & B 또는 C 등급): 시선 회피/마지못한 체념 표정 + [구속 수사 (DETAINED)] 주황 스탬프 + 변호사 선임 대사.
+  3) 상태 C (체포 실패: 영장 기각): 형사를 비웃는 조소/비열한 미소 + [증거 불충분 방면 (RELEASED)] 청색 스탬프 + "소설 잘 들었습니다" 조롱 대사.
+
+[시간 관리: 정규 30분 + 3분 긴급 유예]
+- 30분 타이머 만료 시 심문 잠금 + "수사 시간 종료! 3분 이내에 보고서를 작성해 긴급 제출하십시오." 팝업 및 보고서 화면 강제 전환.
+- 3분 유예 중에는 시간 보너스 0.0점 동결. 유예 3분마저 만료 시 현재 입력 내용 그대로 자동 강제 제출.
+
+[구조화된 보고서 & 용의자 4~6명 가변 채점 시스템]
+1. 보고서 점수 (70점 만점):
+   - 범인 지목 (25점): 1명 선택 -> 해당 용의자 정답표 활성화
+   - 범행 동기 (15점): 해당 용의자 고유 동기 키워드 (조사·공백 정규화 부분 매칭)
+   - 범행 도구 (15점): 해당 용의자 고유 은닉 흉기 키워드
+   - 수법 및 모순 (15점): 해당 용의자 알리바이 붕괴 키워드
+2. 검거율 점수 (최대 30.0점):
+   - 최종 검거율(%) * 0.3
+3. 용의자 인원수에 따른 가변 보너스 점수 (최대 10.0점 상한):
+   - 시간 보너스: floor(남은 초 / 60) * 0.2점 (유예 시간은 0점)
+   - 질문 보너스: 
+     * 4명 사건: 전체 잔여 질문 * 0.5점
+     * 5명 사건: 전체 잔여 질문 * 0.4점
+     * 6명 사건: 전체 잔여 질문 * 0.3점
+   - 보너스 합계 = min(10.0, 시간 보너스 + 질문 보너스)
+4. 최종 점수 = 보고서 + 검거율점수 + 보너스 (최종값만 소수점 첫째자리 반올림, 최대 110.0점 오버스코어 허용).
+
+[3대 관문 (Gate) 및 체포 영장 판정]
+- 1차 관문 (인과 입증): 세부 증거 3요소(동기/도구/수법) 중 최소 2개 이상(30점 이상) 일치 필수
+- 2차 관문 (증거 충분): 최종 검거율 50% 이상 필수
+- 3차 관문 (최소 기준): 최종 종합 점수 50.0점 이상 필수
+- 3대 관문 모두 통과 시 체포 성공:
+  * S등급: 95.0 ~ 110.0점
+  * A등급: 85.0 ~ 94.9점
+  * B등급: 75.0 ~ 84.9점 (다음 사건 자동 해금선)
+  * C등급: 50.0 ~ 74.9점 (체포 성공, 해금 불가)
+  * 영장 기각(실패): 50.0점 미만, 검거율 50% 미만, 또는 1차 관문 탈락 (결과창에서 항목별 점수는 보여주되 리더보드 제외)
+
+[Supabase 백엔드 & 다회차 엔딩 도감]
+- profiles: PostgreSQL 트랜잭션 함수로 중복 없는 "이름 #번호" 원자적 발급.
+- progress: 남은 시간, 검거율, 질문 수, 지목 문장, 메모 디바운스 자동 동기화.
+- case_completions: 4대 엔딩 도감 수집 현황 관리 (박진우/이소연/최민호/정재훈 클리어 여부 표시).
+- leaderboard_entries: 사건별 최고 점수 TOP 10 명예의 전당 (점수 내림차순 -> 플레이 초 오름차순 -> 선착순).
+- 보안: 진범 ID, 거짓말 판별, 키워드 매칭은 Supabase DB 함수(RPC)로 격리하여 F12 브라우저 치팅 원천 차단.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://suspects-all.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c719a079-5766-4279-b809-7a9caca426ed).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +83,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
