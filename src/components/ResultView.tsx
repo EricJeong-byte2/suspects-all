@@ -100,7 +100,7 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
               <p className="text-xs text-muted-foreground">{tr("형사")} {profile?.name} #{profile?.tag} · {result.success ? tr("사건 해결") : tr("수사 미해결")}</p>
             </div>
             <div className="text-center">
-              <p className="text-6xl text-redpen">{result.grade === "F" ? tr("기각") : result.grade}</p>
+              <p className={cn("text-redpen", result.grade === "F" && locale === "en" ? "text-3xl" : "text-6xl")}>{result.grade === "F" ? tr("기각") : result.grade}</p>
               <p className="mt-2 text-3xl">{result.final.toFixed(1)}{tr("점")}</p>
               <p className="mt-1 text-xs">{tr("소요")} {fmtTime(result.elapsed)} {tr("· 지목")} {suspect.name}</p>
             </div>
