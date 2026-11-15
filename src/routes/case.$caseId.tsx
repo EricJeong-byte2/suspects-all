@@ -29,7 +29,7 @@ import { discoveredTranslations } from "@/lib/localization.functions";
 export const Route = createFileRoute("/case/$caseId")({
   head: ({ params }) => {
     const file = params.caseId === "case0" ? TUTORIAL : getCase(params.caseId);
-    const title = tr("사건 「{0}」 — 누구든 범인이 될 수 있다", file?.title ?? "미등록 사건");
+    const title = `사건 「${file?.title ?? "미등록 사건"}」 — 누구든 범인이 될 수 있다`;
     const description = file?.summary ?? "사건 파일을 확인하세요.";
     return ({
     meta: [
@@ -455,7 +455,6 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
   const avail = suspect.questions.filter((q) => !st.asked.includes(q.id));
   const logEnd = useRef<HTMLDivElement>(null);
 
-  const [pending, setPending] = useState<string | null>(null);
   const ask = async (qid: string) => {
     setBusy(true);
     playClick();
@@ -502,9 +501,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
         {asked.map((q) => (
           <div key={q.id} className="mt-2">
             <p className="font-type text-sm">Q. {q.q}</p>
-            {pending === q.id ? <p className="pl-4 font-type text-sm text-muted-foreground animate-pulse">{suspect.name}{tr("이(가) 대답하는 중…")}</p> : (
             <AnswerBlock question={q} flagged={st.flagged} excluded={excluded} locked={locked} busy={busy} selected={sel} onSelect={setSel} onExclude={onExclude} />
-            )}
           </div>
         ))}
         <div ref={logEnd} />

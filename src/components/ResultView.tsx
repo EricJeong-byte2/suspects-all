@@ -48,7 +48,7 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
   useEffect(() => {
     playVoice({ caseId: file.id }).catch(() => undefined);
     return () => stopVoice();
-  }, [file.id, result]);
+  }, [file.id, result.suspect_id, result.success, locale]);
 
   if (!suspect) return null;
 
