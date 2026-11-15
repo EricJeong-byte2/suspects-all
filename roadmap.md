@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Add explicit guest entry and verify profile setup, investigation, and persisted guest progress.
 - [x] Remove the tutorial difficulty label.
 - [x] Unlock every case without prior grades and verify direct starts.
 - [x] Show difficulty beside each case number in the left list.
