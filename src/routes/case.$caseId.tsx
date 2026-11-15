@@ -49,7 +49,7 @@ export const Route = createFileRoute("/case/$caseId")({
 });
 
 function CaseScreen() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const { caseId } = Route.useParams();
   return caseId === "case0" ? <TutorialCase /> : <Game />;
 }
@@ -60,7 +60,7 @@ type Tab = "record" | "suspects" | "notes";
 type Report = { suspect: string; motive: string; weapon: string; method: string };
 
 function Game() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const { caseId } = Route.useParams();
   const file = localize(getCase(caseId), locale);
   const { profile } = useAuth();
@@ -356,7 +356,7 @@ function Game() {
 }
 
 function SideBtn({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <button onClick={onClick} className={cn("flex items-center gap-2 border-l-4 px-3 py-2 text-left font-type text-sm transition", on ? "border-redpen bg-paper text-ink" : "border-transparent text-foreground hover:bg-sidebar-accent")}>
       {children}
@@ -364,7 +364,7 @@ function SideBtn({ on, onClick, children }: { on: boolean; onClick: () => void; 
   );
 }
 function MobTab({ on, onClick, icon, t }: { on: boolean; onClick: () => void; icon: React.ReactNode; t: string }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <button onClick={onClick} className={cn("flex flex-col items-center gap-0.5 py-2", on ? "text-brass" : "text-foreground")}>
       {icon}{t}
@@ -373,7 +373,7 @@ function MobTab({ on, onClick, icon, t }: { on: boolean; onClick: () => void; ic
 }
 
 function RecordView({ file, clues, onPick }: { file: CaseFile; clues: Clue[]; onPick: (id: string) => void }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <div className="space-y-6">
       <article className="paper clip -rotate-[0.6deg] p-6">
@@ -430,7 +430,7 @@ function RecordView({ file, clues, onPick }: { file: CaseFile; clues: Clue[]; on
 }
 
 function SuspectGrid({ file, st, onPick }: { file: CaseFile; st: CaseState; onPick: (id: string) => void }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
       {file.suspects.map((s, i) => (
@@ -446,7 +446,7 @@ function SuspectGrid({ file, st, onPick }: { file: CaseFile; st: CaseState; onPi
 function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onState, onBack }: {
   caseId: string; suspect: Suspect; st: CaseState; locked: boolean; excluded: string[]; onExclude: (id: string) => void; onState: (s: CaseState) => void; onBack: () => void;
 }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const [busy, setBusy] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const level = 1 + st.clues.filter((c) => c.suspect_id === suspect.id).length;
@@ -547,7 +547,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
 }
 
 function Notes({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <div className="lined p-4 shadow-xl">
       <p className="font-type text-sm text-muted-foreground">{tr("수사수첩")}</p>
@@ -567,7 +567,7 @@ function ReportDialog({ file, open, onOpenChange, report, setReport, clues, note
   grace: boolean; remaining: number; submitting: boolean; onSubmit: () => void;
   clues: Clue[]; notes: string;
 }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const [reference, setReference] = useState("case");
   const set = (k: keyof Report) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setReport({ ...report, [k]: e.target.value });
   const fields = useMemo(() => [

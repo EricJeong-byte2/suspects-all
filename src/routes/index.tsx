@@ -35,14 +35,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Hub() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const { profile, profileLoading } = useAuth();
   if (profileLoading) return null;
   return <DeskShell>{profile ? <Main /> : <NameSetup />}</DeskShell>;
 }
 
 function NameSetup() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const { refreshProfile } = useAuth();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -75,7 +75,7 @@ function NameSetup() {
 }
 
 function Main() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const files = localize(CASE_FILES, locale);
   const tutorial = localize(TUTORIAL, locale);
   const { profile } = useAuth();
@@ -217,7 +217,7 @@ function Main() {
 }
 
 function Stat({ k, v }: { k: string; v: string }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <div>
       <p className="text-[11px] text-muted-foreground">{k}</p>

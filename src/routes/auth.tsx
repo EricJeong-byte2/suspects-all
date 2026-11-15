@@ -28,7 +28,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const { session } = useAuth();
   const { t } = useLang();
   const nav = useNavigate();

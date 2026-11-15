@@ -14,7 +14,7 @@ import { LanguageToggle } from "./LanguageToggle";
 import { cn } from "@/lib/utils";
 
 export function TutorialCase() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const TUTORIAL = localize(KOREAN_TUTORIAL, locale);
   const TUTORIAL_GUIDES = localize(KOREAN_GUIDES, locale);
   const [step, setStep] = useState(0);
@@ -91,7 +91,7 @@ export function TutorialCase() {
 
 // The explanation stays on screen before the button is pressed; the highlight never blocks the press.
 function Coachmark({ getTarget, title, description, cta, onNext, onSkip }: { getTarget: () => HTMLElement | null; title: string; description: string; cta: string; onNext: () => void; onSkip: () => void }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const [rect, setRect] = useState<DOMRect | null>(null);
   useLayoutEffect(() => {
     let target: HTMLElement | null = null;

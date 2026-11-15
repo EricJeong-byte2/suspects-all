@@ -20,7 +20,7 @@ export function Polaroid({
   imgClassName?: string | undefined;
   children?: ReactNode;
 }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <div className={cn("relative p-0", className)}>
       <div className="aspect-square overflow-hidden bg-walnut-dark">
@@ -40,18 +40,18 @@ export function Polaroid({
 }
 
 export function Stamp({ tone, children, className }: { tone: "red" | "orange" | "blue"; children: ReactNode; className?: string }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const color = tone === "red" ? "text-stamp-red" : tone === "orange" ? "text-stamp-orange" : "text-stamp-blue";
   return <span className={cn("stamp text-lg", color, className)}>{children}</span>;
 }
 
 export function DeskShell({ children }: { children: ReactNode }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return <div className="desk min-h-screen text-foreground">{children}</div>;
 }
 
 export function RequireAuth({ children, needProfile = true }: { children: ReactNode; needProfile?: boolean }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const { session, loading, profile, profileLoading } = useAuth();
   const nav = useNavigate();
   useEffect(() => {

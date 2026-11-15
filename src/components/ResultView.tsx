@@ -36,7 +36,7 @@ const STATE_FX = {
 };
 
 export function ResultView({ file, result, onRetry }: { file: CaseFile; result: GameResult; onRetry: () => void }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const { profile } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
@@ -185,12 +185,12 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
 }
 
 function Gate({ ok, t }: { ok: boolean; t: string }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return <li className={cn(ok ? "text-ink" : "text-redpen")}>{ok ? tr("■ 통과") : tr("□ 탈락")} — {t}</li>;
 }
 
 function Truth({ k, v, mine }: { k: string; v: string; mine: string }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   return (
     <div>
       <dt className="font-type text-xs text-muted-foreground">{k}</dt>

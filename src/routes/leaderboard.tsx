@@ -28,7 +28,7 @@ export const Route = createFileRoute("/leaderboard")({
 });
 
 function Board() {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const [caseId, setCaseId] = useState("case1");
   const file = localize(getCase(caseId), locale);
   const [rows, setRows] = useState<Awaited<ReturnType<typeof api.leaderboard>> | null>(null);

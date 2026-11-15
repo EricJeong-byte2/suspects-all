@@ -14,7 +14,7 @@ export function AnswerBlock({ question, flagged, excluded, locked, busy, selecte
   locked: boolean; busy: boolean; selected: string | null;
   onSelect: (id: string | null) => void; onExclude: (id: string) => void;
 }) {
-  const { lang: locale } = useLocale();
+  const { lang: locale, tr } = useLocale();
   const id = question.id;
   const mark = answerFlag(question, flagged);
   const isExcluded = excluded.includes(id);
