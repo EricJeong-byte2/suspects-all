@@ -460,15 +460,10 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
     setBusy(true);
     playClick();
     // Start voice generation immediately so it overlaps the server round-trip.
-    const voice = isSoundOn() ? playVoice(qid, caseId).catch((e) => toast.error(errMsg(e))) : null;
+    if (isSoundOn()) void playVoice(qid, caseId).catch((e) => toast.error(e instanceof Error ? e.message : errMsg(e)));
     try {
       const next = await api.ask(caseId, qid);
-      if (voice) {
-        setPending(qid);
-        onState(next);
-        await voice;
-        setPending(null);
-      } else onState(next);
+      onState(next);
       setTimeout(() => logEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
