@@ -38,6 +38,7 @@ export type Database = {
       case_answers: {
         Row: {
           case_id: string
+          english_keywords: Json
           is_culprit: boolean
           line_a: string
           line_b: string
@@ -52,6 +53,7 @@ export type Database = {
         }
         Insert: {
           case_id: string
+          english_keywords?: Json
           is_culprit?: boolean
           line_a: string
           line_b: string
@@ -66,6 +68,7 @@ export type Database = {
         }
         Update: {
           case_id?: string
+          english_keywords?: Json
           is_culprit?: boolean
           line_a?: string
           line_b?: string

@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { CASE_FILES } from "@/data/cases";
+import { localize } from "../i18n";
+import { translationsForDiscovered } from "../localization.server";
 
 const MODEL = "google/gemini-3.1-flash-tts-preview";
 const VOICES: Record<string, { voice: string; tone: string }> = {
@@ -36,8 +38,9 @@ export async function handleVoice(request: Request) {
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: user, error } = await client.auth.getUser(token);
   if (error || !user.user) return fail("로그인 상태를 확인해 주세요.", 401);
-  let body: { questionId?: unknown; resultCase?: unknown } = {};
+  let body: { questionId?: unknown; resultCase?: unknown; caseId?: unknown; lang?: unknown } = {};
   try { body = await request.json(); } catch { return fail("질문을 확인해 주세요.", 400); }
+  const lang = body.lang === "en" ? "en" : "ko";
   let suspectId = "";
   let spoken = "";
   if (typeof body.resultCase === "string") {
@@ -47,17 +50,21 @@ export async function handleVoice(request: Request) {
     const result = (st as { result?: { line?: string; suspect_id?: string } } | null)?.result;
     if (!result?.line || !result.suspect_id) return fail("결과를 찾을 수 없습니다.", 400);
     suspectId = result.suspect_id;
-    spoken = result.line;
+    spoken = lang === "en" ? translationsForDiscovered({ result })[result.line] ?? result.line : result.line;
   } else {
     const qid = String(body.questionId ?? "");
-    const suspect = CASE_FILES.flatMap((file) => file.suspects).find((s) => s.questions.some((q) => q.id === qid));
+    const suspect = CASE_FILES.filter((file) => !body.caseId || file.id === body.caseId).flatMap((file) => file.suspects).find((s) => s.questions.some((q) => q.id === qid));
     const question = suspect?.questions.find((q) => q.id === qid);
     if (!suspect || !question) return fail("질문을 찾을 수 없습니다.", 400);
     suspectId = suspect.id;
-    spoken = question.a.map((s) => s.text).join(" ");
+    spoken = localize(question.a, lang).map((s) => s.text).join(" ");
   }
   const v = VOICES[suspectId] ?? { voice: "Charon", tone: "차분하게" };
-  const text = `${v.tone} 형사에게 말하듯 연기하세요: ${spoken}`;
+  const text = lang === "en" ? `Speak the following English dialogue naturally as this suspect answering a detective, with a restrained tense delivery. Say only the dialogue: ${spoken}` : `${v.tone} 형사에게 말하듯 연기하세요: ${spoken}`;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: blocked, error: blockError } = await supabaseAdmin.from("ai_investigation_access_blocks").select("status,message").eq("model_id", MODEL).maybeSingle();
+  if (blockError) return fail(lang === "en" ? "Unable to check voice service access." : "음성 이용 상태를 확인하지 못했습니다.", 503);
+  if (blocked) return fail(blocked.message, blocked.status);
   const upstream = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
     method: "POST",
     headers: { Authorization: `Bearer ${aiKey}`, "Content-Type": "application/json" },
@@ -71,6 +78,9 @@ export async function handleVoice(request: Request) {
   if (!upstream.ok) {
     let message = "목소리를 불러오지 못했습니다.";
     try { const j = await upstream.json(); message = j?.message ?? j?.error?.message ?? message; } catch { /* ignore */ }
+    if (upstream.status === 402 || upstream.status === 403) {
+      await supabaseAdmin.from("ai_investigation_access_blocks").upsert({ model_id: MODEL, status: upstream.status, message });
+    }
     return fail(message, upstream.status);
   }
   return new Response(upstream.body, { headers: { "Content-Type": upstream.headers.get("Content-Type") ?? "audio/wav", "Cache-Control": "private, max-age=3600" } });

@@ -45,3 +45,6 @@ use the editor.
 - AnswerBlock makes each answer one selectable unit keyed by question id; flag_answer resolves the lie statement server-side. Why: the browser never learns which sentence is the lie.
 - Difficulty modes are gone and start_case ignores p_difficulty. Why: all cases use the same fixed question budget.
 - Interrogation answers play pre-recorded files from public/voice/{caseId}/{questionId}.mp3 (regenerate with scripts/gen-voices.py after editing answer text); /api/voice is only the fallback and result-line path. Why: live TTS added seconds of delay.
+- Public translations preserve all case/suspect/question/sentence IDs; private translations are server-only and released only for the caller's RPC-returned discovered clues or completed result. Why: language selection must not reveal undiscovered facts.
+- English recordings are immutable asset pointers indexed by case/question and language; regenerate with scripts/gen-english-voices.py after editing English answers. Why: language changes must use cached native-language recordings without delaying displayed answers.
+- English report keywords remain grouped synonyms in private case_answers; the scoring function normalizes both languages identically. Why: translated reports must retain the same scores and gates.

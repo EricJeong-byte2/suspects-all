@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getLang, tr } from "./i18n";
+import englishVoiceUrls from "@/data/english-voice-urls.json";
 
 const KEY = "noir-sound";
 const EVT = "noir-sound-change";
@@ -48,7 +50,9 @@ export function playClick() {
 }
 
 let current: HTMLAudioElement | null = null;
+let playbackVersion = 0;
 export function stopVoice() {
+  playbackVersion++;
   current?.pause();
   current = null;
 }
@@ -65,22 +69,30 @@ async function playUrl(url: string) {
 
 /** Pre-recorded answers ship as static files, so playback starts almost instantly. */
 export async function playVoice(target: string | { caseId: string }, caseId?: string): Promise<void> {
+  const lang = getLang();
+  const englishUrls: Record<string, string> = englishVoiceUrls;
   if (typeof target === "string" && caseId) {
     if (!isSoundOn()) return;
     stopVoice();
-    const key = `/voice/${caseId}/${target}.mp3`;
+    const version = playbackVersion;
+    const key = lang === "en" ? englishUrls[`${caseId}/${target}`] : `/voice/${caseId}/${target}.mp3`;
+    if (!key && caseId === "case0") return;
+    if (key) {
     const cached = blobCache.get(key);
     if (cached) return playUrl(cached);
     const res = await fetch(key).catch(() => null);
     if (res?.ok) {
       const url = URL.createObjectURL(await res.blob());
       blobCache.set(key, url);
+      if (version !== playbackVersion || lang !== getLang()) return;
       return playUrl(url);
     }
+    }
   }
-  const payload = typeof target === "string" ? { questionId: target } : { resultCase: target.caseId };
+  const payload = typeof target === "string" ? { questionId: target, caseId, lang } : { resultCase: target.caseId, lang };
   if (!isSoundOn()) return;
   stopVoice();
+  const version = playbackVersion;
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return;
@@ -90,12 +102,12 @@ export async function playVoice(target: string | { caseId: string }, caseId?: st
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
-    let msg = "목소리를 불러오지 못했습니다.";
+    let msg = tr("목소리를 불러오지 못했습니다.");
     try { msg = (await res.json()).message ?? msg; } catch { /* ignore */ }
     throw new Error(msg);
   }
   const url = URL.createObjectURL(await res.blob());
-  if (!isSoundOn()) return;
+  if (!isSoundOn() || version !== playbackVersion || lang !== getLang()) { URL.revokeObjectURL(url); return; }
   const audio = new Audio(url);
   current = audio;
   audio.onended = () => URL.revokeObjectURL(url);
