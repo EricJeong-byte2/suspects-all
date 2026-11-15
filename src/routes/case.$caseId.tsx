@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { FileText, NotebookPen, Send, Users, Lock, Clock, Target } from "lucide-react";
 import { isSoundOn, playClick, playVoice } from "@/lib/sound";
 import { SoundToggle } from "@/components/SoundToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { LEVEL_LABEL, type Suspect } from "@/data/case1";
 import { api, errMsg, fmtTime, type CaseState, type Clue } from "@/lib/game";
 import { useAuth } from "@/lib/auth";
@@ -228,7 +229,7 @@ function Game() {
       <DeskShell>
         <div className="mx-auto max-w-5xl px-4 pt-6">
           <div className="flex items-center gap-2 font-type text-sm">
-            <div className="ml-auto"><SoundToggle /></div>
+            <div className="ml-auto flex items-center gap-2"><SoundToggle /><LanguageToggle /></div>
           </div>
         </div>
         <ResultView file={file} result={st.result} onRetry={retry} />
@@ -259,7 +260,7 @@ function Game() {
               <button onClick={save} className="underline">저장 실패 · 재시도</button>
             )}
           </span>
-          <SoundToggle />
+          <SoundToggle /><LanguageToggle />
         </div>
       </header>
 

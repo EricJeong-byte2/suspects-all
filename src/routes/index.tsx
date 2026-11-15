@@ -8,6 +8,8 @@ import { api, errMsg, type CaseState } from "@/lib/game";
 import { CASE_DIFFICULTY, CASE_FILES, QUESTIONS_PER_SUSPECT, canStartCase } from "@/data/cases";
 import { TUTORIAL } from "@/data/tutorial";
 import { SoundToggle } from "@/components/SoundToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useLang } from "@/lib/i18n";
 import { DeskShell, Polaroid, RequireAuth } from "@/components/noir";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,6 +72,7 @@ function NameSetup() {
 
 function Main() {
   const { profile } = useAuth();
+  const { t } = useLang();
   const nav = useNavigate();
   const [states, setStates] = useState<Record<string, CaseState | null>>({});
   const [selected, setSelected] = useState("case1");
@@ -105,13 +108,13 @@ function Main() {
     <div className="mx-auto max-w-6xl px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-type text-xs tracking-[0.3em] text-brass">수사본부 · HOMICIDE DIVISION</p>
-          <h1 className="font-type text-3xl text-foreground">누구든 범인이 될 수 있다</h1>
+          <p className="font-type text-xs tracking-[0.3em] text-brass">{t("hq")}</p>
+          <h1 className="font-type text-3xl text-foreground">{t("title")}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <SoundToggle />
+          <SoundToggle /><LanguageToggle />
           <Button asChild variant="secondary" size="sm" className="font-type">
-            <Link to="/leaderboard"><Trophy className="mr-1 h-4 w-4" />명예의 전당</Link>
+            <Link to="/leaderboard"><Trophy className="mr-1 h-4 w-4" />{t("hall")}</Link>
           </Button>
           <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()} className="text-foreground hover:bg-sidebar-accent hover:text-foreground">
             <LogOut className="h-4 w-4" />
@@ -120,9 +123,9 @@ function Main() {
       </header>
 
       <section className="paper mt-6 grid grid-cols-3 gap-4 p-5 font-type">
-        <Stat k="형사" v={`${profile?.name} #${profile?.tag}`} />
-        <Stat k="해결한 사건" v={`${solved} / ${CASE_FILES.length}`} />
-        <Stat k="해금 사건" v={`${unlockedCount} / ${CASE_FILES.length}`} />
+        <Stat k={t("detective")} v={`${profile?.name} #${profile?.tag}`} />
+        <Stat k={t("solved")} v={`${solved} / ${CASE_FILES.length}`} />
+        <Stat k={t("unlocked")} v={`${unlockedCount} / ${CASE_FILES.length}`} />
       </section>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[300px_1fr]">

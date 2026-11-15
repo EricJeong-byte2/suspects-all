@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, fmtTime } from "@/lib/game";
 import { CASE_FILES, getCase } from "@/data/cases";
 import { SoundToggle } from "@/components/SoundToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { DeskShell, RequireAuth } from "@/components/noir";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ function Board() {
   return (
     <DeskShell>
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <div className="flex justify-between"><Button asChild variant="secondary" size="sm" className="font-type"><Link to="/">← 수사본부</Link></Button><SoundToggle /></div>
+        <div className="flex justify-between"><Button asChild variant="secondary" size="sm" className="font-type"><Link to="/">← 수사본부</Link></Button><div className="flex items-center gap-2"><SoundToggle /><LanguageToggle /></div></div>
         <div className="mt-4 flex gap-2" role="group" aria-label="기록 사건 선택">{CASE_FILES.map((item) => <Button key={item.id} variant={caseId === item.id ? "secondary" : "outline"} onClick={() => setCaseId(item.id)}>{item.title}</Button>)}</div>
         <div className="paper clip mt-6 -rotate-[0.5deg] p-6">
           <p className="font-type text-xs tracking-widest text-muted-foreground">HALL OF FAME</p>
