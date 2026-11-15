@@ -55,11 +55,13 @@ export function setLang(l: Lang) {
 
 export function useLang() {
   const [lang, set] = useState<Lang>("ko");
+  const [, refresh] = useState(0);
   useEffect(() => {
     const saved = localStorage.getItem(KEY);
     if (saved === "en" || saved === "ko") { currentLang = saved; set(saved); document.documentElement.lang = saved; }
-    listeners.add(set);
-    return () => { listeners.delete(set); };
+    const sync = (value: Lang) => { set(value); refresh((revision) => revision + 1); };
+    listeners.add(sync);
+    return () => { listeners.delete(sync); };
   }, []);
   const t = (k: keyof typeof DICT) => DICT[k][lang];
   return { lang, setLang, t };
