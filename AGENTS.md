@@ -44,3 +44,4 @@ use the editor.
 - Case #0 is a separate, unscored local training script, never a member of the scored case catalog or RPC progression. Why: practice must not reveal private solutions or alter real case records.
 - AnswerBlock makes each answer one selectable unit keyed by question id; flag_answer resolves the lie statement server-side. Why: the browser never learns which sentence is the lie.
 - Difficulty modes are gone and start_case ignores p_difficulty. Why: all cases use the same fixed question budget.
+- Interrogation answers play pre-recorded files from public/voice/{caseId}/{questionId}.mp3 (regenerate with scripts/gen-voices.py after editing answer text); /api/voice is only the fallback and result-line path. Why: live TTS added seconds of delay.
