@@ -1,8 +1,25 @@
 import { useEffect, useState } from "react";
+import english from "@/data/english.json";
 
 export type Lang = "ko" | "en";
 const KEY = "lang";
 const listeners = new Set<(l: Lang) => void>();
+const dictionary: Record<string, string> = english;
+const discovered: Record<string, string> = {};
+let currentLang: Lang = "ko";
+export const getLang = (): Lang => typeof window !== "undefined" && localStorage.getItem(KEY) === "en" ? "en" : currentLang;
+export function addDiscoveredTranslations(values: Record<string, string>) { Object.assign(discovered, values); listeners.forEach((fn) => fn(getLang())); }
+export function tr(text: string, ...values: unknown[]) {
+  const translated = getLang() === "en" ? dictionary[text] ?? discovered[text] ?? text : text;
+  return translated.replace(/\{(\d+)\}/g, (_, index: string) => String(values[Number(index)] ?? `{${index}}`));
+}
+export function localize<T>(value: T, lang: Lang): T {
+  if (lang === "ko") return value;
+  if (typeof value === "string") return (dictionary[value] ?? discovered[value] ?? value) as T;
+  if (Array.isArray(value)) return value.map((item) => localize(item, lang)) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, localize(item, lang)])) as T;
+  return value;
+}
 
 const DICT = {
   hq: { ko: "수사본부 · HOMICIDE DIVISION", en: "HEADQUARTERS · HOMICIDE DIVISION" },
@@ -29,8 +46,10 @@ const DICT = {
 } as const;
 
 export function setLang(l: Lang) {
+  currentLang = l;
   localStorage.setItem(KEY, l);
   document.documentElement.lang = l;
+  window.dispatchEvent(new Event("noir-language-change"));
   listeners.forEach((fn) => fn(l));
 }
 
@@ -38,7 +57,7 @@ export function useLang() {
   const [lang, set] = useState<Lang>("ko");
   useEffect(() => {
     const saved = localStorage.getItem(KEY);
-    if (saved === "en" || saved === "ko") { set(saved); document.documentElement.lang = saved; }
+    if (saved === "en" || saved === "ko") { currentLang = saved; set(saved); document.documentElement.lang = saved; }
     listeners.add(set);
     return () => { listeners.delete(set); };
   }, []);
