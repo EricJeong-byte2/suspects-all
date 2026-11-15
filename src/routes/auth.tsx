@@ -7,14 +7,16 @@ import { DeskShell } from "@/components/noir";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UserRound, LoaderCircle } from "lucide-react";
+import { signInGuest } from "@/lib/guest";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "형사 신분 확인 — 누구든 범인이 될 수 있다" },
-      { name: "description", content: "이메일로 로그인하고 수사를 시작하세요." },
+      { name: "description", content: "이메일로 로그인하거나 게스트로 한국형 추리 수사를 시작하세요." },
       { property: "og:title", content: "형사 신분 확인 — 누구든 범인이 될 수 있다" },
-      { property: "og:description", content: "이메일로 로그인하고 수사를 시작하세요." },
+      { property: "og:description", content: "이메일로 로그인하거나 게스트로 한국형 추리 수사를 시작하세요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -31,6 +33,20 @@ function AuthPage() {
   const [pw2, setPw2] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [guestBusy, setGuestBusy] = useState(false);
+
+  const enterGuest = async () => {
+    if (busy || guestBusy) return;
+    setGuestBusy(true);
+    try {
+      await signInGuest();
+      await nav({ to: "/" });
+    } catch {
+      toast.error("게스트로 입장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setGuestBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (session) nav({ to: "/" });
@@ -91,7 +107,7 @@ function AuthPage() {
                   <Input id="pw2" type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} className="bg-paper" />
                 </div>
               )}
-              <Button type="submit" disabled={busy} className="w-full font-type">
+              <Button type="submit" disabled={busy || guestBusy} className="w-full font-type">
                 {mode === "in" ? "수사본부 입장" : "형사 등록"}
               </Button>
               <button
@@ -103,6 +119,13 @@ function AuthPage() {
               </button>
             </form>
           )}
+          <div className="mt-5 border-t border-border pt-5">
+            <Button type="button" variant="secondary" disabled={busy || guestBusy} onClick={enterGuest} className="w-full font-type">
+              {guestBusy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <UserRound className="mr-2 h-4 w-4" />}
+              {guestBusy ? "입장 중…" : "게스트로 진행하기"}
+            </Button>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">게스트 기록은 현재 브라우저에서만 이어갈 수 있으며, 로그아웃하거나 브라우저 데이터를 삭제하면 다시 접근할 수 없습니다.</p>
+          </div>
         </div>
       </div>
     </DeskShell>
