@@ -1,3 +1,4 @@
+import { tr, useLang as useLocale, localize } from "@/lib/i18n";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const { lang: locale } = useLocale();
   const { session } = useAuth();
   const { t } = useLang();
   const nav = useNavigate();
@@ -45,7 +47,7 @@ function AuthPage() {
       await signInGuest();
       await nav({ to: "/" });
     } catch {
-      toast.error("게스트로 입장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      toast.error(tr("게스트로 입장하지 못했습니다. 잠시 후 다시 시도해 주세요."));
     } finally {
       setGuestBusy(false);
     }
@@ -57,23 +59,23 @@ function AuthPage() {
 
   const submit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email)) { toast.error("올바른 이메일을 입력하세요."); return; }
-    if (pw.length < 6) { toast.error("비밀번호는 6자 이상이어야 합니다."); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { toast.error(tr("올바른 이메일을 입력하세요.")); return; }
+    if (pw.length < 6) { toast.error(tr("비밀번호는 6자 이상이어야 합니다.")); return; }
     setBusy(true);
     try {
       if (mode === "up") {
-        if (pw !== pw2) throw new Error("비밀번호 확인이 일치하지 않습니다.");
+        if (pw !== pw2) throw new Error(tr("비밀번호 확인이 일치하지 않습니다."));
         const { data, error } = await supabase.auth.signUp({
           email,
           password: pw,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        if (data.user && data.user.identities?.length === 0) throw new Error("이미 가입된 이메일입니다.");
+        if (data.user && data.user.identities?.length === 0) throw new Error(tr("이미 가입된 이메일입니다."));
         setSent(true);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
-        if (error) throw new Error("이메일 또는 비밀번호가 올바르지 않습니다.");
+        if (error) throw new Error(tr("이메일 또는 비밀번호가 올바르지 않습니다."));
       }
     } catch (err) {
       toast.error((err as Error).message);

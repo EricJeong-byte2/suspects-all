@@ -1,3 +1,4 @@
+import { tr, useLang as useLocale, localize } from "@/lib/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -34,12 +35,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Hub() {
+  const { lang: locale } = useLocale();
   const { profile, profileLoading } = useAuth();
   if (profileLoading) return null;
   return <DeskShell>{profile ? <Main /> : <NameSetup />}</DeskShell>;
 }
 
 function NameSetup() {
+  const { lang: locale } = useLocale();
   const { refreshProfile } = useAuth();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,7 +51,7 @@ function NameSetup() {
     setBusy(true);
     try {
       const r = await api.claimName(name);
-      toast.success(`형사 ${r.name} #${r.tag} 발급 완료`);
+      toast.success(tr("형사 {0} #{1} 발급 완료", r.name, r.tag));
       await refreshProfile();
     } catch (e) {
       toast.error(errMsg(e));
@@ -59,18 +62,19 @@ function NameSetup() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="paper clip w-full max-w-md rotate-1 p-8">
-        <p className="font-type text-xs tracking-widest text-muted-foreground">신분증 발급 신청서</p>
-        <h1 className="mt-2 font-type text-2xl">형사 이름을 정하세요</h1>
-        <p className="mt-1 font-type text-sm text-muted-foreground">한글·영문 2~8자, 공백·특수문자 불가. 같은 이름은 #번호로 구분됩니다.</p>
-        <Input value={name} onChange={(e) => setName(e.target.value.trim())} maxLength={8} placeholder="김형사" className="mt-4 bg-paper font-hand text-2xl" />
-        {name && !valid && <p className="mt-1 font-hand text-xl text-redpen">형식이 맞지 않아요</p>}
-        <Button className="mt-4 w-full font-type" disabled={!valid || busy} onClick={go}>신분증 발급</Button>
+        <p className="font-type text-xs tracking-widest text-muted-foreground">{tr("신분증 발급 신청서")}</p>
+        <h1 className="mt-2 font-type text-2xl">{tr("형사 이름을 정하세요")}</h1>
+        <p className="mt-1 font-type text-sm text-muted-foreground">{tr("한글·영문 2~8자, 공백·특수문자 불가. 같은 이름은 #번호로 구분됩니다.")}</p>
+        <Input value={name} onChange={(e) => setName(e.target.value.trim())} maxLength={8} placeholder={tr("김형사")} className="mt-4 bg-paper font-hand text-2xl" />
+        {name && !valid && <p className="mt-1 font-hand text-xl text-redpen">{tr("형식이 맞지 않아요")}</p>}
+        <Button className="mt-4 w-full font-type" disabled={!valid || busy} onClick={go}>{tr("신분증 발급")}</Button>
       </div>
     </div>
   );
 }
 
 function Main() {
+  const { lang: locale } = useLocale();
   const { profile } = useAuth();
   const { t } = useLang();
   const nav = useNavigate();
@@ -79,7 +83,7 @@ function Main() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all(CASE_FILES.map(async (item) => [item.id, await api.state(item.id)] as const)).then((entries) => setStates(Object.fromEntries(entries))).catch(() => toast.error("사건 기록을 불러오지 못했습니다."));
+    Promise.all(CASE_FILES.map(async (item) => [item.id, await api.state(item.id)] as const)).then((entries) => setStates(Object.fromEntries(entries))).catch(() => toast.error(tr("사건 기록을 불러오지 못했습니다.")));
   }, []);
 
   const isOpen = (id: string) => canStartCase(id);
@@ -89,7 +93,7 @@ function Main() {
 
   const start = async () => {
     if (!file) return;
-    if (state?.status === "in_progress" && !confirm("진행 중인 수사를 버리고 새로 시작할까요?")) return;
+    if (state?.status === "in_progress" && !confirm(tr("진행 중인 수사를 버리고 새로 시작할까요?"))) return;
     setBusy(true);
     try {
       await api.start(file.id);
@@ -129,9 +133,9 @@ function Main() {
       </section>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[300px_1fr]">
-        <nav aria-label="사건 목록" className="flex flex-col gap-2">
+        <nav aria-label={tr("사건 목록")} className="flex flex-col gap-2">
           <button type="button" {...pick("case0")} className={cn("border-l-4 bg-sidebar/60 px-4 py-3 text-left font-type transition-colors", selected === "case0" ? "border-redpen bg-sidebar-accent" : "border-transparent hover:bg-sidebar-accent")}>
-            <span className="block text-xs text-brass">사건 #0 · 연습</span>
+            <span className="block text-xs text-brass">{tr("사건 #0 · 연습")}</span>
             <span className="block text-base">{TUTORIAL.title}</span>
           </button>
           {CASE_FILES.map((item, i) => {
@@ -140,8 +144,8 @@ function Main() {
             return (
               <button key={item.id} type="button" {...pick(item.id)} className={cn("border-l-4 bg-sidebar/60 px-4 py-3 text-left font-type transition-colors", selected === item.id ? "border-redpen bg-sidebar-accent" : "border-transparent hover:bg-sidebar-accent", !open && "opacity-60")}>
                 <span className="flex items-center justify-between text-xs text-brass">
-                  <span>사건 #{i + 1} · 난이도 {CASE_DIFFICULTY[item.id] ?? "미정"}</span>
-                  <span className="flex items-center gap-1">{best && <span className="text-redpen">{best}</span>}{!open && <Lock className="h-3.5 w-3.5" aria-label="봉인됨" />}</span>
+                  <span>{tr("사건 #")}{i + 1} {tr("· 난이도")} {CASE_DIFFICULTY[item.id] ?? tr("미정")}</span>
+                  <span className="flex items-center gap-1">{best && <span className="text-redpen">{best}</span>}{!open && <Lock className="h-3.5 w-3.5" aria-label={tr("봉인됨")} />}</span>
                 </span>
                 <span className="block text-base">{item.title}</span>
               </button>
@@ -151,55 +155,55 @@ function Main() {
 
         {selected === "case0" ? (
           <article className="paper clip p-6">
-            <p className="font-type text-xs text-muted-foreground">사건 #0 · 연습 사건 · 점수 기록 없음</p>
+            <p className="font-type text-xs text-muted-foreground">{tr("사건 #0 · 연습 사건 · 점수 기록 없음")}</p>
             <h2 className="mt-1 font-type text-2xl">「{TUTORIAL.title}」</h2>
             <p className="mt-3 text-sm leading-relaxed">{TUTORIAL.summary}</p>
-            <p className="mt-3 text-sm text-muted-foreground">질문하기, 거짓말 지목, 메모, 보고서 제출까지 한 번에 연습합니다.</p>
-            <Button asChild className="mt-5 w-full font-type"><Link to="/case/$caseId" params={{ caseId: "case0" }}>튜토리얼 시작</Link></Button>
+            <p className="mt-3 text-sm text-muted-foreground">{tr("질문하기, 거짓말 지목, 메모, 보고서 제출까지 한 번에 연습합니다.")}</p>
+            <Button asChild className="mt-5 w-full font-type"><Link to="/case/$caseId" params={{ caseId: "case0" }}>{tr("튜토리얼 시작")}</Link></Button>
           </article>
         ) : file && (
           <article className="paper clip p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 font-type text-xs text-muted-foreground">
               <span>{file.subtitle}</span>
-              <span className="border border-border px-2 py-0.5">난이도 · {CASE_DIFFICULTY[file.id] ?? "미정"}</span>
+              <span className="border border-border px-2 py-0.5">{tr("난이도 ·")} {CASE_DIFFICULTY[file.id] ?? tr("미정")}</span>
             </div>
-            <h2 className="mt-1 font-type text-2xl">사건 #{index + 1} 「{file.title}」</h2>
+            <h2 className="mt-1 font-type text-2xl">{tr("사건 #")}{index + 1} 「{file.title}」</h2>
             <dl className="mt-3 grid gap-1 font-type text-sm sm:grid-cols-[80px_1fr]">
-              <dt className="text-muted-foreground">피해자</dt><dd>{file.victim.name} ({file.victim.age}) · {file.victim.title}</dd>
-              <dt className="text-muted-foreground">장소</dt><dd>{file.place}</dd>
-              <dt className="text-muted-foreground">시각</dt><dd>{file.time}</dd>
+              <dt className="text-muted-foreground">{tr("피해자")}</dt><dd>{file.victim.name} ({file.victim.age}) · {file.victim.title}</dd>
+              <dt className="text-muted-foreground">{tr("장소")}</dt><dd>{file.place}</dd>
+              <dt className="text-muted-foreground">{tr("시각")}</dt><dd>{file.time}</dd>
             </dl>
             <p className="mt-3 text-sm leading-relaxed">{file.summary}</p>
-            <p className="mt-3 font-sans text-base text-redpen">네 사람은 비밀을 숨기고 있다. 살인을 저지른 사람은 단 한 명.</p>
+            <p className="mt-3 font-sans text-base text-redpen">{tr("네 사람은 비밀을 숨기고 있다. 살인을 저지른 사람은 단 한 명.")}</p>
 
             <div className="mt-4 grid grid-cols-4 gap-2">
               {file.suspects.map((s) => <Polaroid key={s.id} src={s.img} name={s.name} imgClassName="grayscale brightness-[0.6]" />)}
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2 font-type text-sm">
-              <Stat k="최고 점수" v={state?.best_score != null ? Number(state.best_score).toFixed(1) : "—"} />
-              <Stat k="최고 등급" v={state?.best_grade ?? "—"} />
-              <Stat k="질문 수" v={`용의자당 ${QUESTIONS_PER_SUSPECT}회`} />
+              <Stat k={tr("최고 점수")} v={state?.best_score != null ? Number(state.best_score).toFixed(1) : "—"} />
+              <Stat k={tr("최고 등급")} v={state?.best_grade ?? "—"} />
+              <Stat k={tr("질문 수")} v={tr("용의자당 {0}회", QUESTIONS_PER_SUSPECT)} />
             </div>
 
             {isOpen(file.id) ? (
               <>
                 {state?.status === "in_progress" && (
                   <Button className="mt-4 w-full font-type" variant="secondary" onClick={() => nav({ to: "/case/$caseId", params: { caseId: file.id } })}>
-                    이어서 수사하기 · 검거확률 {Number(state.rate)}%
+                    {tr("이어서 수사하기 · 검거확률")} {Number(state.rate)}%
                   </Button>
                 )}
                 {state && state.status !== "in_progress" && state.result && (
                   <Button className="mt-4 w-full font-type" variant="outline" onClick={() => nav({ to: "/case/$caseId", params: { caseId: file.id } })}>
-                    지난 결과 보기 ({state.result.grade === "F" ? "영장 기각" : `${state.result.grade}등급`})
+                    {tr("지난 결과 보기 (")}{state.result.grade === "F" ? tr("영장 기각") : tr("{0}등급", state.result.grade)})
                   </Button>
                 )}
-                <Button className="mt-3 w-full font-type" disabled={busy} onClick={start}>{state ? "새 수사 시작 (재도전)" : "수사 개시"}</Button>
+                <Button className="mt-3 w-full font-type" disabled={busy} onClick={start}>{state ? tr("새 수사 시작 (재도전)") : tr("수사 개시")}</Button>
               </>
             ) : (
               <div className="mt-4 flex items-center gap-3 border-t border-border pt-4 font-type text-sm">
                 <Lock className="h-6 w-6 text-redpen" />
-                <div><p>사건 #{index + 1} — 봉인됨</p><p className="text-xs text-muted-foreground">해금 조건: 사건 #{index}에서 B등급 이상</p></div>
+                <div><p>{tr("사건 #")}{index + 1} {tr("— 봉인됨")}</p><p className="text-xs text-muted-foreground">{tr("해금 조건: 사건 #")}{index}{tr("에서 B등급 이상")}</p></div>
               </div>
             )}
           </article>
@@ -210,6 +214,7 @@ function Main() {
 }
 
 function Stat({ k, v }: { k: string; v: string }) {
+  const { lang: locale } = useLocale();
   return (
     <div>
       <p className="text-[11px] text-muted-foreground">{k}</p>

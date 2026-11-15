@@ -1,12 +1,14 @@
+import { tr, useLang as useLocale, localize } from "@/lib/i18n";
 import type { Suspect } from "@/data/case1";
 import type { Clue } from "@/lib/game";
 import { statementEntries } from "@/lib/statement";
 import { cn } from "@/lib/utils";
 
 export function SuspectStatement({ suspect, clues }: { suspect: Suspect; clues: Clue[] }) {
+  const { lang: locale } = useLocale();
   return (
-    <article className="paper p-4" aria-label={`${suspect.name} 조서`}>
-      <h2 className="font-type text-lg">{suspect.name} 조서</h2>
+    <article className="paper p-4" aria-label={tr("{0} 조서", suspect.name)}>
+      <h2 className="font-type text-lg">{suspect.name} {tr("조서")}</h2>
       <dl className="mt-3 divide-y divide-border">
         {statementEntries(suspect, clues).map(({ field, label, original, corrections }) => (
           <div key={field} className="py-2">
