@@ -12,7 +12,8 @@ STAGING = pathlib.Path('/tmp/english-voices')
 STAGING.mkdir(exist_ok=True)
 BLOCK = ROOT / '.lovable/english-voice-block.json'
 VOICES = dict(re.findall(r'(\w): \{ voice: "(\w+)"', (ROOT/'src/lib/ai/voice.server.ts').read_text()))
-ITEMS = json.loads(pathlib.Path('/tmp/localization/voice-items.json').read_text())
+subprocess.run(['bun', 'scripts/voice-items.ts'], cwd=ROOT, check=True)
+ITEMS = json.loads((ROOT/'src/data/voice-items.json').read_text())
 ITEMS = ITEMS[int(os.environ.get('VOICE_START', '0')):int(os.environ.get('VOICE_END', str(len(ITEMS))))]
 CATALOG = pathlib.Path(os.environ.get('VOICE_TRANSLATIONS', str(ROOT/'src/data/english.json')))
 KEY = os.environ['LOVABLE_API_KEY']
@@ -56,6 +57,6 @@ for item in ITEMS:
 entries = {}
 for pointer in DEST.glob('*.asset.json'):
     match=re.match(r'(case\d+)-(.+)-[a-f0-9]{12}\.mp3',pointer.name)
-    if match: entries[f'{match[1]}/{match[2]}']=json.loads(pointer.read_text())['url']
+    if match and pointer.stat().st_size: entries[f'{match[1]}/{match[2]}']=json.loads(pointer.read_text())['url']
 (ROOT/'src/data/english-voice-urls.json').write_text(json.dumps(entries,indent=2))
 print(f'English voice catalog: {len(entries)} recordings',flush=True)
