@@ -1,4 +1,7 @@
 # Tasks
+- [ ] Carry Korean/English choice through onboarding, tutorial, and all case screens.
+- [ ] Translate all five public case files and safely localize discovered clues/results and English reports.
+- [ ] Generate and connect English prerecorded suspect voices; verify both languages end to end.
 - [x] Add explicit guest entry and verify profile setup, investigation, and persisted guest progress.
 - [x] Remove the tutorial difficulty label.
 - [x] Unlock every case without prior grades and verify direct starts.
