@@ -84,11 +84,14 @@ function AuthPage() {
 
   return (
     <DeskShell>
-      <div className="flex min-h-screen items-center justify-center p-4">
+      <div className="relative flex min-h-screen items-center justify-center p-4">
+        <div className="absolute right-4 top-4">
+          <LanguageToggle />
+        </div>
         <div className="paper clip w-full max-w-md -rotate-1 p-8">
-          <p className="font-type text-xs tracking-widest text-muted-foreground">CONFIDENTIAL · 수사과</p>
-          <h1 className="mt-2 font-type text-3xl text-ink">누구든 범인이<br />될 수 있다</h1>
-          <p className="mt-2 font-hand text-2xl text-redpen">형사 신분을 확인합니다.</p>
+          <p className="font-type text-xs tracking-widest text-muted-foreground">{t("authTag")}</p>
+          <h1 className="mt-2 font-type text-3xl text-ink">{t("title")}</h1>
+          <p className="mt-2 font-hand text-2xl text-redpen">{t("authVerify")}</p>
           {sent ? (
             <div className="mt-6 space-y-3 font-type text-sm">
               <p>확인 메일을 보냈습니다. 메일의 링크를 누르면 수사본부로 들어올 수 있습니다.</p>
