@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserRound, LoaderCircle } from "lucide-react";
 import { signInGuest } from "@/lib/guest";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const { session } = useAuth();
+  const { t } = useLang();
   const nav = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
@@ -81,50 +84,53 @@ function AuthPage() {
 
   return (
     <DeskShell>
-      <div className="flex min-h-screen items-center justify-center p-4">
+      <div className="relative flex min-h-screen items-center justify-center p-4">
+        <div className="absolute right-4 top-4">
+          <LanguageToggle />
+        </div>
         <div className="paper clip w-full max-w-md -rotate-1 p-8">
-          <p className="font-type text-xs tracking-widest text-muted-foreground">CONFIDENTIAL · 수사과</p>
-          <h1 className="mt-2 font-type text-3xl text-ink">누구든 범인이<br />될 수 있다</h1>
-          <p className="mt-2 font-hand text-2xl text-redpen">형사 신분을 확인합니다.</p>
+          <p className="font-type text-xs tracking-widest text-muted-foreground">{t("authTag")}</p>
+          <h1 className="mt-2 font-type text-3xl text-ink">{t("title")}</h1>
+          <p className="mt-2 font-hand text-2xl text-redpen">{t("authVerify")}</p>
           {sent ? (
             <div className="mt-6 space-y-3 font-type text-sm">
-              <p>확인 메일을 보냈습니다. 메일의 링크를 누르면 수사본부로 들어올 수 있습니다.</p>
-              <Button variant="outline" onClick={() => { setSent(false); setMode("in"); }}>로그인으로</Button>
+              <p>{t("mailSent")}</p>
+              <Button variant="outline" onClick={() => { setSent(false); setMode("in"); }}>{t("backToLogin")}</Button>
             </div>
           ) : (
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div className="space-y-1">
-                <Label htmlFor="email" className="font-type">이메일</Label>
+                <Label htmlFor="email" className="font-type">{t("email")}</Label>
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-paper" />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="pw" className="font-type">비밀번호</Label>
+                <Label htmlFor="pw" className="font-type">{t("password")}</Label>
                 <Input id="pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} className="bg-paper" />
               </div>
               {mode === "up" && (
                 <div className="space-y-1">
-                  <Label htmlFor="pw2" className="font-type">비밀번호 확인</Label>
+                  <Label htmlFor="pw2" className="font-type">{t("passwordConfirm")}</Label>
                   <Input id="pw2" type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} className="bg-paper" />
                 </div>
               )}
               <Button type="submit" disabled={busy || guestBusy} className="w-full font-type">
-                {mode === "in" ? "수사본부 입장" : "형사 등록"}
+                {mode === "in" ? t("enterHQ") : t("register")}
               </Button>
               <button
                 type="button"
                 className="w-full text-center font-hand text-xl text-ink underline"
                 onClick={() => setMode(mode === "in" ? "up" : "in")}
               >
-                {mode === "in" ? "처음이신가요? 형사 등록하기" : "이미 등록했나요? 로그인"}
+                {mode === "in" ? t("firstTime") : t("alreadyRegistered")}
               </button>
             </form>
           )}
           <div className="mt-5 border-t border-border pt-5">
             <Button type="button" variant="secondary" disabled={busy || guestBusy} onClick={enterGuest} className="w-full font-type">
               {guestBusy ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <UserRound className="mr-2 h-4 w-4" />}
-              {guestBusy ? "입장 중…" : "게스트로 진행하기"}
+              {guestBusy ? t("guestEntering") : t("guest")}
             </Button>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">게스트 기록은 현재 브라우저에서만 이어갈 수 있으며, 로그아웃하거나 브라우저 데이터를 삭제하면 다시 접근할 수 없습니다.</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("guestNote")}</p>
           </div>
         </div>
       </div>
