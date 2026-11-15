@@ -441,7 +441,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
     setBusy(true);
     playClick();
     // Start voice generation immediately so it overlaps the server round-trip.
-    const voice = isSoundOn() ? playVoice(qid).catch((e) => toast.error(errMsg(e))) : null;
+    const voice = isSoundOn() ? playVoice(qid, caseId).catch((e) => toast.error(errMsg(e))) : null;
     try {
       const next = await api.ask(caseId, qid);
       if (voice) {

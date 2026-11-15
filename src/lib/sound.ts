@@ -54,7 +54,30 @@ export function stopVoice() {
 }
 
 /** Plays the suspect's spoken answer. Resolves once playback starts (or fails). */
-export async function playVoice(target: string | { caseId: string }): Promise<void> {
+const blobCache = new Map<string, string>();
+
+async function playUrl(url: string) {
+  if (!isSoundOn()) return;
+  const audio = new Audio(url);
+  current = audio;
+  await audio.play().catch(() => undefined);
+}
+
+/** Pre-recorded answers ship as static files, so playback starts almost instantly. */
+export async function playVoice(target: string | { caseId: string }, caseId?: string): Promise<void> {
+  if (typeof target === "string" && caseId) {
+    if (!isSoundOn()) return;
+    stopVoice();
+    const key = `/voice/${caseId}/${target}.mp3`;
+    const cached = blobCache.get(key);
+    if (cached) return playUrl(cached);
+    const res = await fetch(key).catch(() => null);
+    if (res?.ok) {
+      const url = URL.createObjectURL(await res.blob());
+      blobCache.set(key, url);
+      return playUrl(url);
+    }
+  }
   const payload = typeof target === "string" ? { questionId: target } : { resultCase: target.caseId };
   if (!isSoundOn()) return;
   stopVoice();
