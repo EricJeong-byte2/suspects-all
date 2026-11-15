@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserRound, LoaderCircle } from "lucide-react";
 import { signInGuest } from "@/lib/guest";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const { session } = useAuth();
+  const { t } = useLang();
   const nav = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
