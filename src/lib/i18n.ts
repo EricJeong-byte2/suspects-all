@@ -10,7 +10,10 @@ let currentLang: Lang = "ko";
 export const getLang = (): Lang => typeof window !== "undefined" && localStorage.getItem(KEY) === "en" ? "en" : currentLang;
 export function addDiscoveredTranslations(values: Record<string, string>) { Object.assign(discovered, values); listeners.forEach((fn) => fn(getLang())); }
 export function tr(text: string, ...values: unknown[]) {
-  const translated = getLang() === "en" ? dictionary[text] ?? discovered[text] ?? text : text;
+  return translate(text, getLang(), ...values);
+}
+function translate(text: string, lang: Lang, ...values: unknown[]) {
+  const translated = lang === "en" ? dictionary[text] ?? discovered[text] ?? text : text;
   return translated.replace(/\{(\d+)\}/g, (_, index: string) => String(values[Number(index)] ?? `{${index}}`));
 }
 export function localize<T>(value: T, lang: Lang): T {
@@ -64,5 +67,5 @@ export function useLang() {
     return () => { listeners.delete(sync); };
   }, []);
   const t = (k: keyof typeof DICT) => DICT[k][lang];
-  return { lang, setLang, t };
+  return { lang, setLang, t, tr: (text: string, ...values: unknown[]) => translate(text, lang, ...values) };
 }
