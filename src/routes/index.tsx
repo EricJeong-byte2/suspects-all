@@ -60,7 +60,8 @@ function NameSetup() {
     }
   };
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="relative flex min-h-screen items-center justify-center p-4">
+      <div className="absolute right-4 top-4"><LanguageToggle /></div>
       <div className="paper clip w-full max-w-md rotate-1 p-8">
         <p className="font-type text-xs tracking-widest text-muted-foreground">{tr("신분증 발급 신청서")}</p>
         <h1 className="mt-2 font-type text-2xl">{tr("형사 이름을 정하세요")}</h1>
@@ -75,6 +76,8 @@ function NameSetup() {
 
 function Main() {
   const { lang: locale } = useLocale();
+  const files = localize(CASE_FILES, locale);
+  const tutorial = localize(TUTORIAL, locale);
   const { profile } = useAuth();
   const { t } = useLang();
   const nav = useNavigate();
@@ -88,7 +91,7 @@ function Main() {
 
   const isOpen = (id: string) => canStartCase(id);
   const index = CASE_FILES.findIndex((item) => item.id === selected);
-  const file = index >= 0 ? CASE_FILES[index] : null;
+  const file = index >= 0 ? files[index] : null;
   const state = file ? states[file.id] : null;
 
   const start = async () => {
@@ -136,9 +139,9 @@ function Main() {
         <nav aria-label={tr("사건 목록")} className="flex flex-col gap-2">
           <button type="button" {...pick("case0")} className={cn("border-l-4 bg-sidebar/60 px-4 py-3 text-left font-type transition-colors", selected === "case0" ? "border-redpen bg-sidebar-accent" : "border-transparent hover:bg-sidebar-accent")}>
             <span className="block text-xs text-brass">{tr("사건 #0 · 연습")}</span>
-            <span className="block text-base">{TUTORIAL.title}</span>
+            <span className="block text-base">{tutorial.title}</span>
           </button>
-          {CASE_FILES.map((item, i) => {
+          {files.map((item, i) => {
             const open = isOpen(item.id);
             const best = states[item.id]?.best_grade;
             return (
@@ -156,8 +159,8 @@ function Main() {
         {selected === "case0" ? (
           <article className="paper clip p-6">
             <p className="font-type text-xs text-muted-foreground">{tr("사건 #0 · 연습 사건 · 점수 기록 없음")}</p>
-            <h2 className="mt-1 font-type text-2xl">「{TUTORIAL.title}」</h2>
-            <p className="mt-3 text-sm leading-relaxed">{TUTORIAL.summary}</p>
+            <h2 className="mt-1 font-type text-2xl">「{tutorial.title}」</h2>
+            <p className="mt-3 text-sm leading-relaxed">{tutorial.summary}</p>
             <p className="mt-3 text-sm text-muted-foreground">{tr("질문하기, 거짓말 지목, 메모, 보고서 제출까지 한 번에 연습합니다.")}</p>
             <Button asChild className="mt-5 w-full font-type"><Link to="/case/$caseId" params={{ caseId: "case0" }}>{tr("튜토리얼 시작")}</Link></Button>
           </article>

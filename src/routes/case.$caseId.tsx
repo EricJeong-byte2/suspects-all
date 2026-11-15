@@ -23,6 +23,8 @@ import { AnswerBlock } from "@/components/AnswerBlock";
 import { TutorialCase } from "@/components/TutorialCase";
 import { TUTORIAL } from "@/data/tutorial";
 import { canFlagAnswer, toggleExclusion } from "@/lib/answer-exclusions";
+import { addDiscoveredTranslations } from "@/lib/i18n";
+import { discoveredTranslations } from "@/lib/localization.functions";
 
 export const Route = createFileRoute("/case/$caseId")({
   head: ({ params }) => {
@@ -60,10 +62,18 @@ type Report = { suspect: string; motive: string; weapon: string; method: string 
 function Game() {
   const { lang: locale } = useLocale();
   const { caseId } = Route.useParams();
-  const file = getCase(caseId);
+  const file = localize(getCase(caseId), locale);
   const { profile } = useAuth();
   const [st, setSt] = useState<CaseState | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [translated, setTranslated] = useState(false);
+  useEffect(() => {
+    setTranslated(false);
+    discoveredTranslations({ data: { caseId } }).then((values) => {
+      addDiscoveredTranslations(values);
+      setTranslated(true);
+    }).catch(() => setTranslated(true));
+  }, [caseId, st?.clues.length, st?.status]);
   const [remaining, setRemaining] = useState(1800);
   const [tab, setTab] = useState<Tab>("record");
   const [active, setActive] = useState<string | null>(null);
@@ -235,7 +245,7 @@ function Game() {
             <div className="ml-auto flex items-center gap-2"><SoundToggle /><LanguageToggle /></div>
           </div>
         </div>
-        <ResultView file={file} result={st.result} onRetry={retry} />
+        <ResultView file={file} result={translated ? localize(st.result, locale) : st.result} onRetry={retry} />
       </DeskShell>
     );
   }
@@ -281,7 +291,7 @@ function Game() {
         </nav>
 
         <main className="min-w-0">
-          {tab === "record" && <RecordView file={file} clues={st.clues} onPick={(id) => { setTab("suspects"); setActive(id); }} />}
+          {tab === "record" && <RecordView file={file} clues={localize(st.clues, locale)} onPick={(id) => { setTab("suspects"); setActive(id); }} />}
           {tab === "suspects" && !suspect && <SuspectGrid file={file} st={st} onPick={setActive} />}
           {tab === "suspects" && suspect && (
             <>
@@ -468,7 +478,11 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
     try {
       const r = await api.flag(caseId, sel);
       onState(r.state);
-      if (r.hit && r.clue) toast.success(tr("거짓말 적중! +{0}%p · {1} 단서 확보", r.delta, LEVEL_LABEL[r.clue.level]), { description: r.clue.truth });
+      if (r.hit && r.clue) {
+        const values = await discoveredTranslations({ data: { caseId } });
+        addDiscoveredTranslations(values);
+        toast.success(tr("거짓말 적중! +{0}%p · {1} 단서 확보", r.delta, tr(LEVEL_LABEL[r.clue.level] ?? "")), { description: tr(r.clue.truth) });
+      }
       else toast.error(tr("헛짚었습니다. {0}%p", r.delta));
       setSel(null);
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
@@ -483,7 +497,7 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
           <p className="text-lg">{suspect.name} ({suspect.age})</p>
           <p>{suspect.job} · {suspect.relation}</p>
           <p className="text-xs text-muted-foreground">{suspect.look}</p>
-          <p className="mt-2">{tr("남은 질문")} <b className="font-mono">{left}</b> {tr("· 수사 단계")} <b>Lv.{Math.min(level, 3)}</b> {LEVEL_LABEL[Math.min(level, 3)]}</p>
+          <p className="mt-2">{tr("남은 질문")} <b className="font-mono">{left}</b> {tr("· 수사 단계")} <b>Lv.{Math.min(level, 3)}</b> {tr(LEVEL_LABEL[Math.min(level, 3)] ?? "")}</p>
         </div>
       </div>
 
@@ -519,9 +533,9 @@ function Interrogation({ caseId, suspect, st, locked, excluded, onExclude, onSta
                 onClick={() => ask(q.id)}
                 className="flex items-center gap-2 border border-border px-3 py-2 text-left text-sm transition hover:border-redpen disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <span className="w-12 shrink-0 font-sans text-xs text-redpen">{q.tier === 1 ? tr("알리바이") : q.tier === 2 ? tr("동기") : tr("물증")}</span>
+                <span className="w-16 shrink-0 font-sans text-xs text-redpen">{q.tier === 1 ? tr("알리바이") : q.tier === 2 ? tr("동기") : tr("물증")}</span>
                 {tierLocked && <Lock className="h-4 w-4 shrink-0" />}
-                {tierLocked ? tr("{0} 단계에서 열림 — 거짓말을 먼저 밝혀내세요", LEVEL_LABEL[q.tier]) : q.q}
+                {tierLocked ? tr("{0} 단계에서 열림 — 거짓말을 먼저 밝혀내세요", tr(LEVEL_LABEL[q.tier] ?? "")) : q.q}
               </button>
             );
           })}
@@ -560,7 +574,7 @@ function ReportDialog({ file, open, onOpenChange, report, setReport, clues, note
     { k: "motive" as const, t: tr("범행 동기 (15점)"), ph: tr("예: 무엇 때문에 피해자를 해치려 했는가") },
     { k: "weapon" as const, t: tr("범행 도구 (15점)"), ph: tr("예: 사용한 흉기와 숨긴 곳") },
     { k: "method" as const, t: tr("수법 및 알리바이 모순 (15점)"), ph: tr("예: 거짓 알리바이와 실제 범행 경로") },
-  ], []);
+  ], [locale]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="paper bg-paper text-ink h-[100dvh] max-w-none overflow-y-auto border-0 sm:h-auto sm:max-h-[92vh] sm:max-w-6xl">

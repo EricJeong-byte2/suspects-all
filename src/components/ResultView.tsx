@@ -42,7 +42,7 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
   const [saving, setSaving] = useState(false);
   const [reveal, setReveal] = useState(false);
   const suspect = file.suspects.find((s) => s.id === result.suspect_id) ?? file.suspects[0];
-  const fx = STATE_FX[result.state];
+  const fx = localize(STATE_FX[result.state], locale);
   const sc = result.scores as Record<"culprit"|"motive"|"weapon"|"method"|"rate"|"time_bonus"|"question_bonus"|"bonus", number>;
 
   useEffect(() => {
@@ -130,7 +130,6 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
             </h1>
             <p className="mt-4 font-hand text-2xl leading-8 text-ink">{result.line}</p>
             {!result.success && <p className="mt-2 font-type text-xs text-muted-foreground">{tr("영장 기각 기록은 명예의 전당에 반영되지 않습니다.")}</p>}
-            {result.success && result.grade === "C" && <p className="mt-2 font-type text-xs text-muted-foreground">{tr("체포는 성공했지만 다음 사건 해금은 B등급 이상부터입니다.")}</p>}
           </div>
 
           <div className="paper p-6 font-type text-sm">

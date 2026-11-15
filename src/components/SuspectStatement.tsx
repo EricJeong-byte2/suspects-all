@@ -10,7 +10,7 @@ export function SuspectStatement({ suspect, clues }: { suspect: Suspect; clues: 
     <article className="paper p-4" aria-label={tr("{0} 조서", suspect.name)}>
       <h2 className="font-type text-lg">{suspect.name} {tr("조서")}</h2>
       <dl className="mt-3 divide-y divide-border">
-        {statementEntries(suspect, clues).map(({ field, label, original, corrections }) => (
+        {localize(statementEntries(suspect, clues), locale).map(({ field, label, original, corrections }) => (
           <div key={field} className="py-2">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className={cn("mt-1 text-sm leading-6", corrections.length > 0 && "strike-red text-muted-foreground")}>{original}</dd>

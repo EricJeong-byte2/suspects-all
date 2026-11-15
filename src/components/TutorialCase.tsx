@@ -8,12 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { TUTORIAL, TUTORIAL_GUIDES, TUTORIAL_STEPS, type TutorialControl } from "@/data/tutorial";
-import { useSound, playClick } from "@/lib/sound";
+import { TUTORIAL as KOREAN_TUTORIAL, TUTORIAL_GUIDES as KOREAN_GUIDES, TUTORIAL_STEPS, type TutorialControl } from "@/data/tutorial";
+import { useSound, playClick, playVoice } from "@/lib/sound";
+import { LanguageToggle } from "./LanguageToggle";
 import { cn } from "@/lib/utils";
 
 export function TutorialCase() {
   const { lang: locale } = useLocale();
+  const TUTORIAL = localize(KOREAN_TUTORIAL, locale);
+  const TUTORIAL_GUIDES = localize(KOREAN_GUIDES, locale);
   const [step, setStep] = useState(0);
   const [guidance, setGuidance] = useState(true);
   const [doneSteps, setDoneSteps] = useState<TutorialControl[]>([]);
@@ -50,6 +53,7 @@ export function TutorialCase() {
         <span className="text-xs text-brass">{tr("연습 사건")}</span>
         <Button size="sm" variant="secondary" onClick={skip}>{tr("튜토리얼 스킵")}</Button>
         <Button variant="ghost" size="icon" className="text-foreground" ref={reg("sound")} aria-label={sound ? tr("음성 끄기") : tr("음성 켜기")} onClick={() => act("sound", () => setSound(!sound))}>{sound ? <Volume2 /> : <VolumeX />}</Button>
+        <LanguageToggle />
       </div>
     </header>
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 md:grid-cols-[minmax(0,1fr)_280px]">
@@ -73,7 +77,7 @@ export function TutorialCase() {
           <Button variant="ghost" ref={reg("suspect")} aria-label={tr("오성훈 심문")} className="h-auto w-full justify-start gap-4 whitespace-normal p-0 text-left text-foreground hover:bg-sidebar-accent" onClick={() => act("suspect", () => setSuspect(true))}><div className="w-24 shrink-0"><Polaroid src={TUTORIAL.img} name={TUTORIAL.suspect} showName={false} /></div><span><strong className="block font-type text-lg">{TUTORIAL.suspect}</strong><span className="text-sm">{tr("저택 관리인")}</span></span></Button>
           {suspect && <>
             <section className="lined p-5"><h2 className="font-type text-sm">{tr("심문 기록")}</h2>{asked ? <><p className="mt-3 text-sm">Q. {TUTORIAL.question}</p><Button variant="ghost" disabled={flagged} ref={reg("answer")} aria-label={tr("연습 답변 선택")} aria-pressed={selected} onClick={() => act("answer", () => setSelected(!selected))} className={cn("mt-2 h-auto w-full whitespace-normal rounded-sm border border-border px-3 py-2 text-left font-normal leading-7 text-ink hover:bg-postit hover:text-ink disabled:opacity-100", selected && "border-redpen bg-postit", flagged && "strike-red")}>{TUTORIAL.answer}</Button>{flagged && <p className="mt-1 text-redpen">{tr("거짓! · 21:12에 서재로 돌아왔다.")}</p>}{!flagged && <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" className="bg-paper text-ink" size="sm" ref={reg("exclude")} aria-pressed={excluded} onClick={() => act("exclude", () => { setExcluded(!excluded); setSelected(false); })}>{excluded ? tr("제외 해제") : tr("거짓 제외")}</Button><Button size="sm" ref={reg("flag")} disabled={!selected || excluded} onClick={() => act("flag", () => { setFlagged(true); setSelected(false); })}>{tr("너 이거 거짓말이지?")}</Button></div>}</> : <p className="mt-3 text-sm text-muted-foreground">{tr("아직 아무것도 묻지 않았다…")}</p>}</section>
-            {!asked && <Button ref={reg("question")} variant="secondary" className="h-auto w-full justify-start whitespace-normal py-3 text-left" onClick={() => act("question", () => { playClick(); setAsked(true); })}><span className="shrink-0 text-xs">{tr("알리바이")}</span>{TUTORIAL.question}</Button>}
+            {!asked && <Button ref={reg("question")} variant="secondary" className="h-auto w-full justify-start whitespace-normal py-3 text-left" onClick={() => act("question", () => { playClick(); setAsked(true); void playVoice("tutorial1", "case0"); })}><span className="shrink-0 text-xs">{tr("알리바이")}</span>{TUTORIAL.question}</Button>}
           </>}
           <Button ref={reg("report")} className="w-full" onClick={() => act("report", () => setReport(true))}><Send className="h-4 w-4" />{tr("보고서 작성")}</Button>
         </>}

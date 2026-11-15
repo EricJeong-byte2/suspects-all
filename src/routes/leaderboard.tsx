@@ -30,7 +30,7 @@ export const Route = createFileRoute("/leaderboard")({
 function Board() {
   const { lang: locale } = useLocale();
   const [caseId, setCaseId] = useState("case1");
-  const file = getCase(caseId);
+  const file = localize(getCase(caseId), locale);
   const [rows, setRows] = useState<Awaited<ReturnType<typeof api.leaderboard>> | null>(null);
   useEffect(() => {
     setRows(null);
@@ -40,7 +40,7 @@ function Board() {
     <DeskShell>
       <div className="mx-auto max-w-3xl px-4 py-8">
         <div className="flex justify-between"><Button asChild variant="secondary" size="sm" className="font-type"><Link to="/">{tr("← 수사본부")}</Link></Button><div className="flex items-center gap-2"><SoundToggle /><LanguageToggle /></div></div>
-        <div className="mt-4 flex gap-2" role="group" aria-label={tr("기록 사건 선택")}>{CASE_FILES.map((item) => <Button key={item.id} variant={caseId === item.id ? "secondary" : "outline"} onClick={() => setCaseId(item.id)}>{item.title}</Button>)}</div>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={tr("기록 사건 선택")}>{localize(CASE_FILES, locale).map((item) => <Button className="h-auto whitespace-normal text-left" key={item.id} variant={caseId === item.id ? "secondary" : "outline"} onClick={() => setCaseId(item.id)}>{item.title}</Button>)}</div>
         <div className="paper clip mt-6 -rotate-[0.5deg] p-6">
           <p className="font-type text-xs tracking-widest text-muted-foreground">HALL OF FAME</p>
           <h1 className="font-type text-2xl">{tr("명예의 전당 · 「")}{file?.title}」</h1>
