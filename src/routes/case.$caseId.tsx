@@ -245,7 +245,7 @@ function Game() {
             <div className="ml-auto flex items-center gap-2"><SoundToggle /><LanguageToggle /></div>
           </div>
         </div>
-        <ResultView file={file} result={translated ? localize(st.result, locale) : st.result} onRetry={retry} />
+        <ResultView file={file} result={translated ? { ...localize(st.result, locale), answers: st.result.answers } : st.result} onRetry={retry} />
       </DeskShell>
     );
   }

@@ -43,6 +43,7 @@ export function ResultView({ file, result, onRetry }: { file: CaseFile; result: 
   const [reveal, setReveal] = useState(false);
   const suspect = file.suspects.find((s) => s.id === result.suspect_id) ?? file.suspects[0];
   const fx = localize(STATE_FX[result.state], locale);
+  if (locale === "en") fx.stamp = result.state === "A" ? "ARRESTED" : result.state === "B" ? "DETAINED" : "RELEASED";
   const sc = result.scores as Record<"culprit"|"motive"|"weapon"|"method"|"rate"|"time_bonus"|"question_bonus"|"bonus", number>;
 
   useEffect(() => {
